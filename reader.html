@@ -69,8 +69,11 @@ button {
   touch-action: manipulation;
 }
 
-button:disabled {
-  opacity: .35;
+button:disabled { opacity: .35; }
+
+button.active {
+  background: #3d101e;
+  outline: 2px solid #b77b8a;
 }
 
 #page-number {
@@ -153,6 +156,40 @@ button:disabled {
   background: white;
 }
 
+/* MODE GESER */
+
+#book-area.pan-mode {
+  cursor: grab;
+  touch-action: none;
+}
+
+#book-area.pan-mode.dragging {
+  cursor: grabbing;
+}
+
+#book-area.pan-mode .page {
+  pointer-events: none;
+}
+
+/* PETUNJUK PEMBACA */
+
+.reading-tips {
+  text-align: left;
+  margin: 12px 2px;
+  padding: 10px 12px;
+  background: #f7f3f1;
+  border-left: 3px solid #b77b8a;
+  border-radius: 4px;
+  color: #74696b;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.reading-tips strong {
+  color: #701D32;
+  font-weight: 600;
+}
+
 /* FULLSCREEN */
 
 #fullscreen-tools {
@@ -212,12 +249,6 @@ button:disabled {
   font-size: 13px;
 }
 
-.note {
-  color: #777;
-  font-size: 11px;
-  margin-top: 14px;
-}
-
 @media (max-width: 600px) {
   main { padding: 14px 7px 25px; }
   h1 { font-size: 18px; }
@@ -273,6 +304,7 @@ button:disabled {
 
     <div id="fullscreen-tools">
       <button class="nav-button" id="fs-prev">❮</button>
+      <button id="fs-pan">Mode Geser</button>
       <button id="zoom-out">−</button>
       <span id="zoom-level">100%</span>
       <button id="zoom-in">+</button>
@@ -290,14 +322,20 @@ button:disabled {
   </div>
 
   <div class="controls">
+    <button id="pan-toggle">Mode Geser: Mati</button>
     <button id="sound">Suara: Aktif</button>
     <button id="fullscreen">Layar Penuh</button>
   </div>
 
-  <p class="note">
-    Geser atau tarik sudut halaman untuk membalik majalah.
-    Gunakan dua jari untuk memperbesar tampilan.
-  </p>
+  <div class="reading-tips">
+    <strong>Petunjuk membaca majalah</strong><br>
+    • <strong>Membalik halaman:</strong> geser atau tarik sudut halaman ke kiri atau kanan.<br>
+    • <strong>Memperbesar:</strong> gunakan tombol + atau cubit layar dengan dua jari.<br>
+    • <strong>Memperkecil:</strong> gunakan tombol − atau rapatkan dua jari.<br>
+    • <strong>Menggeser halaman:</strong> aktifkan Mode Geser, kemudian tarik halaman dengan satu jari.<br>
+    • <strong>Reset:</strong> tekan Reset untuk kembali ke ukuran dan posisi awal.<br>
+    • <strong>Navigasi:</strong> gunakan tombol panah untuk berpindah halaman.
+  </div>
 
 </main>
 
@@ -305,6 +343,7 @@ button:disabled {
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
 
 <script>
+
 /* PENGATURAN */
 
 const PDF_URL = "Februari-2026-kompres.pdf";
@@ -326,6 +365,7 @@ let currentIndex = 0;
 let zoom = 1;
 let soundEnabled = true;
 let audioContext = null;
+let panMode = false;
 
 let pageCache = new Map();
 let rendering = new Map();
@@ -340,7 +380,6 @@ function calculateDimensions() {
   const width = bookArea.clientWidth;
   const height = bookArea.clientHeight;
 
-  // Dua halaman selalu berdampingan.
   pageWidth = Math.min(width / 2.12, height * 0.707 * 0.94);
   pageWidth = Math.max(150, pageWidth);
 
@@ -350,18 +389,12 @@ function calculateDimensions() {
 /* RENDER PDF */
 
 async function renderPDFPage(number) {
-  if (pageCache.has(number)) {
-    return pageCache.get(number);
-  }
+  if (pageCache.has(number)) return pageCache.get(number);
 
-  if (rendering.has(number)) {
-    return rendering.get(number);
-  }
+  if (rendering.has(number)) return rendering.get(number);
 
   const task = (async () => {
     const page = await pdf.getPage(number);
-
-    // Skala tinggi agar teks tetap tajam.
     const viewport = page.getViewport({ scale: 2.5 });
 
     const canvas = document.createElement("canvas");
@@ -386,7 +419,7 @@ async function renderPDFPage(number) {
   }
 }
 
-/* BUAT SEMUA ELEMEN HALAMAN */
+/* BUAT ELEMEN HALAMAN */
 
 function createPages() {
   bookElement.innerHTML = "";
@@ -414,9 +447,7 @@ function createPages() {
 async function fillPage(number) {
   if (number < 1 || number > TOTAL_PAGES) return;
 
-  const container = document.getElementById(
-    "page-content-" + number
-  );
+  const container = document.getElementById("page-content-" + number);
 
   if (!container || container.dataset.loaded === "yes") return;
 
@@ -487,39 +518,31 @@ async function buildReader(startIndex = 0) {
     maxWidth: 700,
     minHeight: 210,
     maxHeight: 990,
-
     showCover: true,
     usePortrait: false,
     startPage: startIndex,
-
     flippingTime: 850,
     drawShadow: true,
     maxShadowOpacity: 0.55,
-
     mobileScrollSupport: false,
     useMouseEvents: true,
     swipeDistance: 30,
     clickEventForward: true
   });
 
-  const pages = bookElement.querySelectorAll(".page");
-
-  pageFlip.loadFromHTML(pages);
+  pageFlip.loadFromHTML(
+    bookElement.querySelectorAll(".page")
+  );
 
   pageFlip.on("flip", async (event) => {
     currentIndex = event.data;
-
     updatePageNumber();
-
     await loadNearbyPages(currentIndex + 1);
-
     playPaperSound();
   });
 
-  // Isi sampul sebelum pembaca digunakan.
   await fillPage(1);
 
-  // Tunggu mesin buku selesai membentuk tampilan.
   await new Promise(resolve => setTimeout(resolve, 300));
 
   flipReady = true;
@@ -535,14 +558,12 @@ async function buildReader(startIndex = 0) {
 function nextPage() {
   if (!pageFlip || !flipReady) return;
   if (currentIndex >= TOTAL_PAGES - 1) return;
-
   pageFlip.flipNext();
 }
 
 function previousPage() {
   if (!pageFlip || !flipReady) return;
   if (currentIndex <= 0) return;
-
   pageFlip.flipPrev();
 }
 
@@ -562,11 +583,8 @@ function updatePageNumber() {
       " dari " + TOTAL_PAGES;
   }
 
-  document.getElementById("prev").disabled =
-    currentIndex <= 0;
-
-  document.getElementById("fs-prev").disabled =
-    currentIndex <= 0;
+  document.getElementById("prev").disabled = currentIndex <= 0;
+  document.getElementById("fs-prev").disabled = currentIndex <= 0;
 
   document.getElementById("next").disabled =
     currentIndex >= TOTAL_PAGES - 1;
@@ -616,7 +634,10 @@ function playPaperSound() {
 
     gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
     gain.gain.linearRampToValueAtTime(0.10, audioContext.currentTime + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      audioContext.currentTime + duration
+    );
 
     source.buffer = buffer;
     source.connect(filter);
@@ -629,22 +650,27 @@ function playPaperSound() {
   }
 }
 
-/* ZOOM */
+/* ZOOM DAN UKURAN AREA GESER */
 
 function updateZoom() {
   const bookW = pageWidth * 2;
   const bookH = pageHeight;
 
+  const scaledWidth = bookW * zoom;
+  const scaledHeight = bookH * zoom;
+
   bookElement.style.transform = "scale(" + zoom + ")";
 
   zoomStage.style.width =
-    Math.max(bookArea.clientWidth, bookW * zoom) + "px";
+    Math.max(bookArea.clientWidth, scaledWidth) + "px";
 
   zoomStage.style.height =
-    Math.max(bookArea.clientHeight, bookH * zoom) + "px";
+    Math.max(bookArea.clientHeight, scaledHeight) + "px";
 
   document.getElementById("zoom-level").textContent =
     Math.round(zoom * 100) + "%";
+
+  bookArea.classList.toggle("pan-mode", panMode);
 }
 
 function zoomIn() {
@@ -665,9 +691,91 @@ function zoomOut() {
 function resetZoom() {
   zoom = 1;
   updateZoom();
+
   zoomScroll.scrollTop = 0;
   zoomScroll.scrollLeft = 0;
 }
+
+/* MODE GESER */
+
+function setPanMode(enabled) {
+  panMode = enabled;
+
+  document.getElementById("pan-toggle").textContent =
+    panMode ? "Mode Geser: Aktif" : "Mode Geser: Mati";
+
+  document.getElementById("fs-pan").textContent =
+    panMode ? "Geser: Aktif" : "Mode Geser";
+
+  document.getElementById("pan-toggle")
+    .classList.toggle("active", panMode);
+
+  document.getElementById("fs-pan")
+    .classList.toggle("active", panMode);
+
+  bookArea.classList.toggle("pan-mode", panMode);
+}
+
+document.getElementById("pan-toggle").onclick = () => {
+  setPanMode(!panMode);
+};
+
+document.getElementById("fs-pan").onclick = () => {
+  setPanMode(!panMode);
+};
+
+/* PANNING SATU JARI */
+
+let dragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let scrollStartX = 0;
+let scrollStartY = 0;
+
+bookArea.addEventListener("pointerdown", event => {
+  if (!panMode || zoom <= 1) return;
+
+  // Jangan aktifkan panning ketika ada dua jari.
+  if (pointers.size > 1) return;
+
+  dragging = true;
+
+  dragStartX = event.clientX;
+  dragStartY = event.clientY;
+
+  scrollStartX = zoomScroll.scrollLeft;
+  scrollStartY = zoomScroll.scrollTop;
+
+  bookArea.classList.add("dragging");
+
+  try {
+    bookArea.setPointerCapture(event.pointerId);
+  } catch (error) {}
+});
+
+bookArea.addEventListener("pointermove", event => {
+  if (!dragging || !panMode || zoom <= 1) return;
+
+  if (pointers.size > 1) return;
+
+  event.preventDefault();
+
+  const dx = event.clientX - dragStartX;
+  const dy = event.clientY - dragStartY;
+
+  zoomScroll.scrollLeft = scrollStartX - dx;
+  zoomScroll.scrollTop = scrollStartY - dy;
+
+}, { passive: false });
+
+function stopDragging() {
+  dragging = false;
+  bookArea.classList.remove("dragging");
+}
+
+bookArea.addEventListener("pointerup", stopDragging);
+bookArea.addEventListener("pointercancel", stopDragging);
+bookArea.addEventListener("lostpointercapture", stopDragging);
 
 /* PINCH TO ZOOM */
 
@@ -675,7 +783,7 @@ let pointers = new Map();
 let pinchDistance = 0;
 let pinchZoom = 1;
 
-function distance(a, b) {
+function pointerDistance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
@@ -686,8 +794,12 @@ bookArea.addEventListener("pointerdown", event => {
   });
 
   if (pointers.size === 2) {
+    dragging = false;
+    bookArea.classList.remove("dragging");
+
     const p = [...pointers.values()];
-    pinchDistance = distance(p[0], p[1]);
+
+    pinchDistance = pointerDistance(p[0], p[1]);
     pinchZoom = zoom;
   }
 });
@@ -704,7 +816,7 @@ bookArea.addEventListener("pointermove", event => {
     event.preventDefault();
 
     const p = [...pointers.values()];
-    const d = distance(p[0], p[1]);
+    const d = pointerDistance(p[0], p[1]);
 
     if (pinchDistance > 0) {
       zoom = Math.max(
@@ -715,12 +827,15 @@ bookArea.addEventListener("pointermove", event => {
       updateZoom();
     }
   }
+
 }, { passive: false });
 
 function removePointer(event) {
   pointers.delete(event.pointerId);
 
-  if (pointers.size < 2) pinchDistance = 0;
+  if (pointers.size < 2) {
+    pinchDistance = 0;
+  }
 }
 
 bookArea.addEventListener("pointerup", removePointer);
@@ -792,24 +907,23 @@ document.addEventListener("keydown", event => {
   if (event.key === "0") resetZoom();
 });
 
-/* MEMULAI */
+/* MULAI */
 
 async function startReader() {
   try {
     statusText.textContent = "Membuka file majalah...";
 
     if (!window.pdfjsLib) {
-      throw new Error("Pustaka PDF.js tidak berhasil dimuat.");
+      throw new Error("PDF.js tidak berhasil dimuat.");
     }
 
     if (!window.St || !St.PageFlip) {
-      throw new Error("Pustaka PageFlip tidak berhasil dimuat.");
+      throw new Error("PageFlip tidak berhasil dimuat.");
     }
 
     pdf = await pdfjsLib.getDocument(PDF_URL).promise;
 
-    statusText.textContent =
-      "PDF ditemukan. Menyiapkan sampul...";
+    statusText.textContent = "Menyiapkan sampul...";
 
     currentIndex = 0;
 
@@ -822,11 +936,4 @@ async function startReader() {
 
     statusText.textContent =
       "Pembaca gagal dimuat: " + error.message;
-  }
-}
-
-startReader();
-
-</script>
-</body>
-</html>
+ 
