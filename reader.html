@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baca Majalah - Pemantauan Situasi Politik Makassar</title>
+<title>Pembaca Majalah - Politik Makassar</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -19,8 +19,8 @@ body {
 header {
   background: #701D32;
   color: white;
-  padding: 16px;
   text-align: center;
+  padding: 15px;
 }
 
 header h2 { margin: 0; font-size: 17px; }
@@ -28,18 +28,18 @@ header p { margin: 6px 0; font-size: 12px; }
 
 .back {
   color: white;
-  text-decoration: none;
   font-size: 13px;
+  text-decoration: none;
 }
 
 main {
   max-width: 1100px;
   margin: auto;
-  padding: 18px 10px 35px;
+  padding: 18px 10px 30px;
   text-align: center;
 }
 
-h1 { font-size: 21px; margin: 5px 0; }
+h1 { font-size: 20px; margin: 5px 0; }
 
 .subtitle {
   color: #777;
@@ -47,21 +47,21 @@ h1 { font-size: 21px; margin: 5px 0; }
   margin-bottom: 15px;
 }
 
-.toolbar {
+.toolbar, .controls, .zoom-controls {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 15px 0;
+  margin: 13px 0;
 }
 
 button {
-  border: none;
+  border: 0;
   border-radius: 6px;
-  padding: 11px 14px;
   background: #701D32;
   color: white;
+  padding: 11px 14px;
   font-size: 13px;
   cursor: pointer;
 }
@@ -81,26 +81,42 @@ button:disabled { opacity: .4; }
 
 #book-area {
   width: 100%;
-  height: 68vh;
+  height: 66vh;
   min-height: 350px;
   max-height: 720px;
-  overflow: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 8px;
+  overflow: hidden;
   background: #e2ddda;
   border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
+}
+
+#zoom-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#zoom-stage {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1);
+  transform-origin: center center;
 }
 
 #book {
   width: 100%;
   height: 100%;
   margin: auto;
-  transform: scale(1);
-  transform-origin: center top;
-  transition: transform .2s ease;
 }
 
 .page {
@@ -108,19 +124,11 @@ button:disabled { opacity: .4; }
   overflow: hidden;
 }
 
-.page canvas {
+.page img {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 16px;
+  object-fit: contain;
 }
 
 #page-number {
@@ -128,39 +136,81 @@ button:disabled { opacity: .4; }
   font-size: 13px;
 }
 
-.zoom-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin-top: 15px;
+#fullscreen-tools {
+  display: none;
+  background: #3d101e;
+  padding: 10px;
+  border-radius: 8px;
 }
 
-#zoom-level {
-  min-width: 55px;
+#fullscreen-tools button {
+  background: white;
+  color: #701D32;
+}
+
+#fullscreen-tools #zoom-level {
+  color: white;
   font-size: 13px;
-  font-weight: bold;
+  min-width: 48px;
+}
+
+#exit-fullscreen {
+  background: #b77b8a !important;
+  color: white !important;
 }
 
 .note {
   color: #777;
   font-size: 11px;
-  margin-top: 14px;
+}
+
+body.fullscreen-mode header,
+body.fullscreen-mode main > h1,
+body.fullscreen-mode main > .subtitle,
+body.fullscreen-mode main > .toolbar,
+body.fullscreen-mode main > #status,
+body.fullscreen-mode main > .controls,
+body.fullscreen-mode main > .note {
+  display: none;
+}
+
+body.fullscreen-mode main {
+  max-width: none;
+  padding: 0;
+  height: 100%;
+}
+
+body.fullscreen-mode #book-area {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  border-radius: 0;
+  background: #211b1d;
+}
+
+body.fullscreen-mode #fullscreen-tools {
+  display: flex;
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 96%;
+}
+
+body.fullscreen-mode #fullscreen-tools button {
+  padding: 9px 12px;
 }
 
 @media (max-width: 600px) {
   main { padding: 14px 7px 25px; }
   h1 { font-size: 18px; }
-
-  #book-area {
-    height: 62vh;
-    min-height: 330px;
-  }
-
-  button {
-    padding: 10px 11px;
-    font-size: 12px;
-  }
+  #book-area { height: 62vh; }
+  button { padding: 10px 11px; font-size: 12px; }
 }
 </style>
 </head>
@@ -185,7 +235,11 @@ button:disabled { opacity: .4; }
   <div id="status">Mempersiapkan majalah...</div>
 
   <div id="book-area">
-    <div id="book"></div>
+    <div id="zoom-scroll">
+      <div id="zoom-stage">
+        <div id="book"></div>
+      </div>
+    </div>
   </div>
 
   <div class="controls">
@@ -194,22 +248,21 @@ button:disabled { opacity: .4; }
     <button id="next" disabled>Berikutnya →</button>
   </div>
 
-  <div class="zoom-controls">
-    <button id="zoom-out">− Zoom Out</button>
-    <span id="zoom-level">100%</span>
-    <button id="zoom-in">+ Zoom In</button>
-    <button id="zoom-reset">Reset</button>
-  </div>
-
   <div class="controls">
     <button id="sound">Suara: Aktif</button>
     <button id="fullscreen">Layar Penuh</button>
   </div>
 
-  <p class="note">
-    Gunakan tombol untuk membalik halaman dan memperbesar tampilan.
-  </p>
+  <p class="note">Gunakan tombol atau geser halaman untuk membaca.</p>
 </main>
+
+<div id="fullscreen-tools">
+  <button id="zoom-out">−</button>
+  <span id="zoom-level">100%</span>
+  <button id="zoom-in">+</button>
+  <button id="zoom-reset">Reset</button>
+  <button id="exit-fullscreen">Keluar ✕</button>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
@@ -219,8 +272,9 @@ const PDF_URL = "Februari-2026-kompres.pdf";
 const TOTAL_PAGES = 39;
 
 const bookElement = document.getElementById("book");
-const bookArea = document.getElementById("book-area");
 const statusText = document.getElementById("status");
+const zoomStage = document.getElementById("zoom-stage");
+const zoomScroll = document.getElementById("zoom-scroll");
 
 let pdfDocument;
 let pageFlip = null;
@@ -228,125 +282,69 @@ let singleMode = false;
 let soundEnabled = true;
 let audioContext = null;
 let zoom = 1;
+let buildNumber = 0;
 
-const pageCache = new Map();
-const loadingPages = new Map();
+const imageCache = new Map();
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-/* Render halaman PDF dengan resolusi tinggi.
-   Hasil halaman disimpan agar tidak perlu dirender berulang. */
+/* Render PDF dengan resolusi tinggi. */
 
 async function renderPage(number) {
-  if (pageCache.has(number)) {
-    return pageCache.get(number);
+  if (imageCache.has(number)) {
+    return imageCache.get(number);
   }
 
-  if (loadingPages.has(number)) {
-    return loadingPages.get(number);
-  }
+  const page = await pdfDocument.getPage(number);
+  const viewport = page.getViewport({ scale: 2.0 });
 
-  const task = (async function() {
-    const page = await pdfDocument.getPage(number);
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
 
-    const viewport = page.getViewport({ scale: 2.5 });
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
 
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
+  await page.render({
+    canvasContext: context,
+    viewport: viewport
+  }).promise;
 
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
+  const image = canvas.toDataURL("image/jpeg", 0.94);
+  imageCache.set(number, image);
 
-    await page.render({
-      canvasContext: context,
-      viewport: viewport
-    }).promise;
-
-    const image = canvas.toDataURL("image/jpeg", 0.96);
-
-    pageCache.set(number, image);
-
-    return image;
-  })();
-
-  loadingPages.set(number, task);
-
-  try {
-    return await task;
-  } finally {
-    loadingPages.delete(number);
-  }
+  return image;
 }
 
-/* Membuat struktur halaman */
+/* Menyiapkan semua gambar secara bertahap. */
 
-function createPageElements() {
-  bookElement.innerHTML = "";
+async function prepareImages() {
+  const images = [];
 
   for (let i = 1; i <= TOTAL_PAGES; i++) {
-    const page = document.createElement("div");
-    page.className = "page";
-    page.dataset.page = i;
+    statusText.textContent =
+      "Menyiapkan halaman " + i + " dari " + TOTAL_PAGES + "...";
 
-    const canvas = document.createElement("canvas");
-    page.appendChild(canvas);
-
-    bookElement.appendChild(page);
+    const image = await renderPage(i);
+    images.push(image);
   }
+
+  return images;
 }
 
-/* Menggambar halaman yang sedang terlihat */
+let magazineImages = [];
 
-async function drawVisiblePages() {
-  if (!pageFlip) return;
+/* Membangun flipbook dari gambar yang sudah disiapkan. */
 
-  const current = pageFlip.getCurrentPageIndex() + 1;
+async function buildFlipbook(startIndex = 0) {
+  const thisBuild = ++buildNumber;
 
-  const visible = singleMode
-    ? [current]
-    : [current, current + 1];
-
-  const jobs = visible
-    .filter(n => n >= 1 && n <= TOTAL_PAGES)
-    .map(async number => {
-      const image = await renderPage(number);
-
-      const element = bookElement.querySelector(
-        '[data-page="' + number + '"]'
-      );
-
-      if (!element) return;
-
-      const canvas = element.querySelector("canvas");
-      const img = new Image();
-
-      img.onload = function() {
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-
-        canvas.getContext("2d").drawImage(img, 0, 0);
-      };
-
-      img.src = image;
-    });
-
-  await Promise.all(jobs);
-
-  updatePage();
-}
-
-/* Membuat atau membangun ulang flipbook.
-   Nomor halaman terakhir tetap dipertahankan. */
-
-async function createFlipbook(startIndex = 0) {
   if (pageFlip) {
     pageFlip.destroy();
     pageFlip = null;
   }
 
   bookElement.innerHTML = "";
-  createPageElements();
 
   pageFlip = new St.PageFlip(bookElement, {
     width: 420,
@@ -365,35 +363,33 @@ async function createFlipbook(startIndex = 0) {
     autoSize: true
   });
 
-  pageFlip.loadFromHTML(
-    bookElement.querySelectorAll(".page")
-  );
+  pageFlip.loadFromImages(magazineImages);
+
+  pageFlip.on("flip", function() {
+    if (thisBuild !== buildNumber) return;
+    updatePage();
+    playPaperSound();
+  });
+
+  pageFlip.on("changeOrientation", function() {
+    if (thisBuild === buildNumber) updatePage();
+  });
 
   if (startIndex > 0) {
     pageFlip.turnToPage(startIndex);
   }
 
-  pageFlip.on("flip", function() {
-    playPaperSound();
-    drawVisiblePages();
-  });
-
-  pageFlip.on("changeOrientation", function() {
-    updatePage();
-  });
-
-  await drawVisiblePages();
   updatePage();
 }
 
-/* Ganti mode satu halaman atau dua halaman */
+/* Pergantian mode mempertahankan halaman yang sedang dibaca. */
 
 async function changeView(single) {
   if (!pageFlip || singleMode === single) return;
 
   const currentIndex = pageFlip.getCurrentPageIndex();
 
-  statusText.textContent = "Mengubah tampilan majalah...";
+  statusText.textContent = "Mengubah tampilan...";
 
   singleMode = single;
 
@@ -404,15 +400,15 @@ async function changeView(single) {
     .classList.toggle("active", !single);
 
   try {
-    await createFlipbook(currentIndex);
+    await buildFlipbook(currentIndex);
     statusText.textContent = "Majalah siap dibaca.";
   } catch (error) {
     console.error(error);
-    statusText.textContent = "Gagal mengubah tampilan. Silakan muat ulang.";
+    statusText.textContent = "Gagal mengubah tampilan. Muat ulang halaman.";
   }
 }
 
-/* Informasi halaman */
+/* Informasi halaman dan navigasi. */
 
 function updatePage() {
   if (!pageFlip) return;
@@ -427,7 +423,7 @@ function updatePage() {
     current >= TOTAL_PAGES;
 }
 
-/* Suara kertas sintetis */
+/* Suara kertas sintetis. */
 
 function playPaperSound() {
   if (!soundEnabled) return;
@@ -484,30 +480,50 @@ function playPaperSound() {
   }
 }
 
-/* Kontrol zoom */
+/* Zoom berlaku pada seluruh buku. */
 
 function updateZoom() {
-  bookElement.style.transform = "scale(" + zoom + ")";
+  zoomStage.style.transform = "scale(" + zoom + ")";
+
   document.getElementById("zoom-level").textContent =
     Math.round(zoom * 100) + "%";
+
+  if (zoom <= 1) {
+    zoomScroll.scrollLeft = 0;
+    zoomScroll.scrollTop = 0;
+  }
 }
 
-document.getElementById("zoom-in").addEventListener("click", () => {
-  zoom = Math.min(zoom + 0.15, 1.8);
-  updateZoom();
+function enterFullscreen() {
+  const area = document.getElementById("book-area");
+
+  if (area.requestFullscreen) {
+    area.requestFullscreen();
+  } else {
+    document.body.classList.add("fullscreen-mode");
+  }
+}
+
+function exitFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    document.body.classList.remove("fullscreen-mode");
+  }
+}
+
+document.addEventListener("fullscreenchange", function() {
+  const active = !!document.fullscreenElement;
+
+  document.body.classList.toggle("fullscreen-mode", active);
+
+  if (!active) {
+    zoom = 1;
+    updateZoom();
+  }
 });
 
-document.getElementById("zoom-out").addEventListener("click", () => {
-  zoom = Math.max(zoom - 0.15, 0.7);
-  updateZoom();
-});
-
-document.getElementById("zoom-reset").addEventListener("click", () => {
-  zoom = 1;
-  updateZoom();
-});
-
-/* Tombol navigasi */
+/* Tombol pembaca. */
 
 document.getElementById("prev").addEventListener("click", () => {
   if (pageFlip) pageFlip.flipPrev();
@@ -525,38 +541,53 @@ document.getElementById("doubleButton")
 
 document.getElementById("sound").addEventListener("click", () => {
   soundEnabled = !soundEnabled;
-
   document.getElementById("sound").textContent =
     soundEnabled ? "Suara: Aktif" : "Suara: Mati";
 });
 
-document.getElementById("fullscreen").addEventListener("click", () => {
-  if (document.fullscreenElement) {
-    document.exitFullscreen();
-  } else if (bookArea.requestFullscreen) {
-    bookArea.requestFullscreen();
-  }
+document.getElementById("fullscreen").addEventListener(
+  "click", enterFullscreen
+);
+
+document.getElementById("exit-fullscreen").addEventListener(
+  "click", exitFullscreen
+);
+
+document.getElementById("zoom-in").addEventListener("click", () => {
+  zoom = Math.min(zoom + 0.2, 2.5);
+  updateZoom();
 });
 
-/* Memuat majalah */
+document.getElementById("zoom-out").addEventListener("click", () => {
+  zoom = Math.max(zoom - 0.2, 1);
+  updateZoom();
+});
+
+document.getElementById("zoom-reset").addEventListener("click", () => {
+  zoom = 1;
+  updateZoom();
+});
+
+/* Memuat majalah. */
 
 async function loadMagazine() {
   try {
-    statusText.textContent = "Membuka file majalah...";
+    statusText.textContent = "Membuka file PDF...";
 
     pdfDocument = await pdfjsLib.getDocument(PDF_URL).promise;
 
-    statusText.textContent = "Menyiapkan halaman pertama...";
+    magazineImages = await prepareImages();
 
-    await createFlipbook(0);
+    statusText.textContent = "Membuka pembaca majalah...";
+
+    await buildFlipbook(0);
 
     statusText.textContent = "Majalah siap dibaca.";
 
   } catch (error) {
     console.error(error);
-
     statusText.textContent =
-      "Majalah gagal dimuat. Periksa koneksi dan file PDF.";
+      "Gagal memuat majalah. Periksa koneksi dan file PDF.";
   }
 }
 
