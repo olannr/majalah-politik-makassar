@@ -4,165 +4,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#701D32">
+  <meta name="description" content="Majalah Pemantauan Situasi Politik Makassar. Dokumentasi dan informasi perkembangan situasi politik lokal.">
   <title>Pemantauan Situasi Politik Makassar</title>
-  <meta name="description" content="Isu Politik Lokal Makassar Ada di Sini. Arsip majalah digital Pemantauan Situasi Politik Makassar.">
-
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --maroon: #701D32;
+      --dark: #481322;
+      --light: #f7f5f4;
+      --text: #282326;
+      --muted: #777078;
     }
 
+    * { box-sizing: border-box; }
+
     body {
+      margin: 0;
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      color: #292929;
+      color: var(--text);
+      background: #fff;
       line-height: 1.6;
     }
 
     header {
-      background: #ffffff;
-      border-bottom: 4px solid #701d32;
+      background: var(--maroon);
+      color: white;
       padding: 18px 6%;
     }
 
     .brand {
-      color: #701d32;
-      font-size: 21px;
+      font-size: 19px;
       font-weight: bold;
-      letter-spacing: 1px;
+      letter-spacing: .3px;
     }
 
     .tagline {
-      color: #777;
-      font-size: 13px;
+      font-size: 12px;
+      opacity: .85;
       margin-top: 3px;
     }
 
-    .hero {
-      background: #701d32;
+    nav {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 17px;
+    }
+
+    nav a {
       color: white;
-      padding: 65px 7%;
-      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #701D32, #481322);
+      color: white;
+      padding: 75px 7%;
+    }
+
+    .hero-inner {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: .8;
     }
 
     .hero h1 {
-      font-size: clamp(27px, 5vw, 42px);
-      line-height: 1.25;
-      margin-bottom: 15px;
+      font-size: clamp(30px, 6vw, 48px);
+      line-height: 1.15;
+      margin: 16px 0;
+      max-width: 700px;
     }
 
     .hero p {
-      color: #f0dfe3;
-      font-size: 16px;
       max-width: 600px;
-      margin: auto;
+      color: #f0e4e8;
+      font-size: 16px;
     }
 
     .hero a {
       display: inline-block;
-      margin-top: 25px;
       background: white;
-      color: #701d32;
-      text-decoration: none;
-      padding: 11px 25px;
+      color: var(--maroon);
+      padding: 12px 22px;
       border-radius: 5px;
+      text-decoration: none;
       font-weight: bold;
+      font-size: 13px;
+      margin-top: 18px;
     }
 
     main {
       max-width: 1100px;
       margin: auto;
-      padding: 45px 6%;
+      padding: 55px 6%;
+    }
+
+    .section-label {
+      color: var(--maroon);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
     }
 
     .section-title {
-      color: #701d32;
-      font-size: 25px;
-      margin-bottom: 8px;
+      font-size: 29px;
+      margin: 8px 0;
     }
 
     .section-desc {
-      color: #777;
-      margin-bottom: 25px;
+      color: var(--muted);
+      margin-top: 0;
     }
 
     .empty {
-      background: white;
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 45px 20px;
+      background: var(--light);
+      border: 1px solid #eee8e9;
+      border-radius: 8px;
+      padding: 35px 20px;
       text-align: center;
+      margin-top: 28px;
     }
 
-    .empty .icon {
-      font-size: 42px;
-      margin-bottom: 12px;
-    }
-
-    .empty h3 {
-      color: #701d32;
+    .empty-symbol {
+      font-size: 38px;
       margin-bottom: 8px;
     }
 
+    .empty h3 {
+      margin: 5px 0;
+      font-size: 18px;
+    }
+
     .empty p {
-      color: #777;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .about {
+      background: var(--light);
+      padding: 45px 7%;
+      text-align: center;
+    }
+
+    .about-inner {
+      max-width: 750px;
+      margin: auto;
+    }
+
+    .about h2 {
+      color: var(--maroon);
+    }
+
+    .about p {
+      color: #625b60;
       font-size: 14px;
     }
 
     footer {
-      background: #292929;
-      color: #ddd;
+      background: #251d21;
+      color: #eee;
       text-align: center;
       padding: 25px 15px;
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    footer strong {
-      color: white;
+    footer p { margin: 5px; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 55px 7%; }
+      main { padding: 40px 6%; }
+      .section-title { font-size: 25px; }
+      nav { gap: 16px; }
     }
   </style>
 </head>
-
 <body>
 
   <header>
-    <div class="brand">PEMANTAUAN SITUASI POLITIK</div>
-    <div class="tagline">MAKASSAR | Isu Politik Lokal Makassar Ada di Sini</div>
+    <div class="brand">PEMANTAUAN SITUASI POLITIK MAKASSAR</div>
+    <div class="tagline">Isu Politik Lokal Makassar Ada di Sini</div>
+    <nav>
+      <a href="#beranda">Beranda</a>
+      <a href="#arsip">Arsip Majalah</a>
+      <a href="#tentang">Tentang Kami</a>
+    </nav>
   </header>
 
-  <section class="hero">
-    <h1>Arsip Majalah Digital<br>Politik Makassar</h1>
-    <p>
-      Ruang dokumentasi dan publikasi informasi
-      mengenai dinamika serta perkembangan situasi
-      politik lokal Kota Makassar.
-    </p>
-    <a href="#arsip">Jelajahi Majalah</a>
+  <section class="hero" id="beranda">
+    <div class="hero-inner">
+      <div class="eyebrow">Portal Majalah Digital</div>
+      <h1>Membaca Dinamika Politik Kota Makassar</h1>
+      <p>
+        Dokumentasi, pemantauan, dan informasi mengenai perkembangan
+        situasi politik lokal Kota Makassar dalam satu ruang digital.
+      </p>
+      <a href="#arsip">Jelajahi Majalah &rarr;</a>
+    </div>
   </section>
 
   <main id="arsip">
+    <div class="section-label">Publikasi dan Dokumentasi</div>
     <h2 class="section-title">Arsip Majalah</h2>
     <p class="section-desc">
-      Temukan berbagai edisi Majalah Pemantauan Situasi Politik Makassar.
+      Telusuri berbagai edisi Majalah Pemantauan Situasi Politik Makassar.
     </p>
 
     <div class="empty">
-      <div class="icon">📖</div>
-      <h3>Selamat Datang di Arsip Digital</h3>
+      <div class="empty-symbol">&#128214;</div>
+      <h3>Arsip Majalah Segera Hadir</h3>
       <p>
         Edisi majalah akan ditampilkan di halaman ini.
-        Nantinya Anda dapat membacanya secara daring
-        melalui fitur digital flipbook.
+        Silakan kunjungi kembali untuk membaca publikasi terbaru.
       </p>
     </div>
   </main>
 
+  <section class="about" id="tentang">
+    <div class="about-inner">
+      <h2>Tentang Portal</h2>
+      <p>
+        Portal Pemantauan Situasi Politik Makassar merupakan ruang
+        dokumentasi digital yang menyajikan informasi dan publikasi
+        mengenai perkembangan situasi politik di Kota Makassar.
+      </p>
+    </div>
+  </section>
+
   <footer>
-    <strong>PEMANTAUAN SITUASI POLITIK MAKASSAR</strong>
+    <p><strong>PEMANTAUAN SITUASI POLITIK MAKASSAR</strong></p>
     <p>Isu Politik Lokal Makassar Ada di Sini</p>
-    <p>© 2026 - Arsip Majalah Digital</p>
+    <p>&copy; 2026. Dokumentasi dan Publikasi Digital.</p>
   </footer>
 
 </body>
