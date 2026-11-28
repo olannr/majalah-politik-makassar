@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baca Majalah - Pemantauan Situasi Politik Makassar</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eeeae8;
+  color: #292323;
+}
+
+header {
+  background: #701D32;
+  color: white;
+  padding: 17px 15px;
+  text-align: center;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+header p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  opacity: .85;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 12px;
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px 12px 35px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 21px;
+  margin: 5px 0;
+}
+
+.subtitle {
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+#status {
+  font-size: 13px;
+  color: #701D32;
+  margin: 15px 0;
+}
+
+#book-area {
+  width: 100%;
+  max-width: 950px;
+  height: 620px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#book {
+  width: 100%;
+  height: 100%;
+}
+
+#book .page {
+  background: white;
+  overflow: hidden;
+}
+
+#book .page canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+button {
+  background: #701D32;
+  color: white;
+  border: none;
+  padding: 12px 19px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+#page-number {
+  font-size: 13px;
+  min-width: 100px;
+}
+
+.note {
+  color: #777;
+  font-size: 11px;
+  margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+  main { padding: 18px 8px; }
+
+  #book-area {
+    height: 65vh;
+    min-height: 350px;
+    max-height: 520px;
+  }
+
+  h1 { font-size: 18px; }
+
+  button {
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>PEMANTAUAN SITUASI POLITIK MAKASSAR</h2>
+  <p>Isu Politik Lokal Makassar Ada di Sini</p>
+  <a class="back" href="index.html">← Kembali ke Katalog Majalah</a>
+</header>
+
+<main>
+  <h1>Edisi Februari 2026</h1>
+  <div class="subtitle">Majalah Pemantauan Situasi Politik Makassar</div>
+
+  <div id="status">Sedang mempersiapkan majalah...</div>
+
+  <div id="book-area">
+    <div id="book"></div>
+  </div>
+
+  <div class="controls">
+    <button id="prev" disabled>← Sebelumnya</button>
+    <span id="page-number">Halaman 1</span>
+    <button id="next" disabled>Berikutnya →</button>
+    <button id="sound">Suara: Aktif</button>
+    <button id="fullscreen">Layar Penuh</button>
+  </div>
+
+  <p class="note">
+    Tekan tombol atau geser halaman untuk membaca majalah.
+  </p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+
+<script>
+const PDF_URL = "Februari-2026-kompres.pdf";
+const statusText = document.getElementById("status");
+const bookElement = document.getElementById("book");
+
+let pageFlip;
+let soundEnabled = true;
+let audioContext;
+
+async function loadMagazine() {
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    statusText.textContent = "Memuat file majalah...";
+
+    const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
+    const images = [];
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      statusText.textContent =
+        "Menyiapkan halaman " + i + " dari " + pdf.numPages + "...";
+
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 1.2 });
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: context,
+        viewport: viewport
+      }).promise;
+
+      images.push(canvas.toDataURL("image/jpeg", 0.85));
+    }
+
+    pageFlip = new St.PageFlip(bookElement, {
+      width: 420,
+      height: 594,
+      size: "stretch",
+      minWidth: 280,
+      maxWidth: 900,
+      minHeight: 350,
+      maxHeight: 1200,
+      showCover: true,
+      usePortrait: true,
+      drawShadow: true,
+      flippingTime: 850,
+      maxShadowOpacity: 0.5,
+      mobileScrollSupport: false,
+      autoSize: true
+    });
+
+    pageFlip.loadFromImages(images);
+
+    pageFlip.on("flip", function(event) {
+      updatePage();
+      playPaperSound();
+    });
+
+    document.getElementById("prev").disabled = false;
+    document.getElementById("next").disabled = false;
+
+    statusText.textContent = "Majalah siap dibaca!";
+    updatePage();
+
+  } catch (error) {
+    console.error(error);
+    statusText.textContent =
+      "Majalah gagal dimuat. Periksa koneksi internet dan nama file PDF.";
+  }
+}
+
+function updatePage() {
+  if (!pageFlip) return;
+
+  const current = pageFlip.getCurrentPageIndex() + 1;
+  document.getElementById("page-number").textContent =
+    "Halaman " + current + " dari 39";
+
+  document.getElementById("prev").disabled = current <= 1;
+  document.getElementById("next").disabled = current >= 39;
+}
+
+function playPaperSound() {
+  if (!soundEnabled) return;
+
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const duration = 0.22;
+    const buffer = audioContext.createBuffer(
+      1,
+      audioContext.sampleRate * duration,
+      audioContext.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) *
+        (1 - i / data.length);
+    }
+
+    const source = audioContext.createBufferSource();
+    const filter = audioContext.createBiquadFilter();
+    const gain = audioContext.createGain();
+
+    filter.type = "bandpass";
+    filter.frequency.value = 1200;
+    filter.Q.value = 0.7;
+
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(
+      0.12, audioContext.currentTime + 0.035
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001, audioContext.currentTime + duration
+    );
+
+    source.buffer = buffer;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioContext.destination);
+    source.start();
+
+  } catch (error) {
+    console.log("Audio tidak tersedia", error);
+  }
+}
+
+document.getElementById("prev").addEventListener("click", () => {
+  if (pageFlip) pageFlip.flipPrev();
+});
+
+document.getElementById("next").addEventListener("click", () => {
+  if (pageFlip) pageFlip.flipNext();
+});
+
+document.getElementById("sound").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  document.getElementById("sound").textContent =
+    soundEnabled ? "Suara: Aktif" : "Suara: Mati";
+});
+
+document.getElementById("fullscreen").addEventListener("click", () => {
+  const area = document.getElementById("book-area");
+
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else if (area.requestFullscreen) {
+    area.requestFullscreen();
+  }
+});
+
+loadMagazine();
+</script>
+
+</body>
+</html>
