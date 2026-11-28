@@ -544,57 +544,44 @@ function exitFullscreen() {
   }
 }
 
-/* MEMBANGUN ULANG UKURAN */
 
-async function rebuildForNewSize() {
-  if (!pdf || rebuilding) return;
-
-  rebuilding = true;
-  const savedIndex = currentIndex;
-
-  try {
-    flipReady = false;
-
-    await new Promise(resolve => setTimeout(resolve, 250));
-
-    await buildReader(
-      Math.min(savedIndex, totalPages - 1)
-    );
-
-    statusText.textContent = "Majalah siap dibaca.";
-
-  } catch (error) {
-    console.error(error);
-
-    statusText.textContent =
-      "Gagal menyesuaikan tampilan: " + error.message;
-
-  } finally {
-    rebuilding = false;
-  }
-}
+/* PENYESUAIAN TAMPILAN LAYAR */
 
 function onFullscreenChange() {
+  // Reset zoom ketika masuk atau keluar layar penuh
   zoom = 1;
 
+  // Reset posisi geser
   zoomScroll.scrollLeft = 0;
   zoomScroll.scrollTop = 0;
 
-  setTimeout(rebuildForNewSize, 200);
+  // Tunggu perubahan ukuran layar selesai,
+  // lalu sesuaikan posisi majalah tanpa membangun ulang PageFlip.
+  requestAnimationFrame(() => {
+    updateZoom();
+  });
 }
 
-document.addEventListener("fullscreenchange", onFullscreenChange);
-document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+document.addEventListener(
+  "fullscreenchange",
+  onFullscreenChange
+);
 
+document.addEventListener(
+  "webkitfullscreenchange",
+  onFullscreenChange
+);
+
+// Ketika ukuran layar berubah, cukup sesuaikan posisi tampilan.
+// Jangan menghancurkan dan membangun ulang objek PageFlip.
 window.addEventListener("resize", () => {
-  clearTimeout(resizeTimer);
-
-  resizeTimer = setTimeout(() => {
-    if (pdf && !document.fullscreenElement) {
-      rebuildForNewSize();
+  requestAnimationFrame(() => {
+    if (pdf && pageFlip) {
+      updateZoom();
     }
-  }, 500);
+  });
 });
+
 
 /* TOMBOL */
 
