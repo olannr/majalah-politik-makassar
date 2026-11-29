@@ -198,11 +198,12 @@ export default {
       );
     }
 
-    const path = url.pathname.replace(/^\/+|\/+$/g, "");
-
-    // Proxy public cover images through the Worker for WhatsApp previews.
-    if (path.startsWith("cover/")) {
-      const coverSlug = decodeURIComponent(path.slice("cover/".length));
+    // Match cover routes directly from the original URL path.
+    // This avoids path-normalization issues in image requests.
+    if (url.pathname.startsWith("/cover/")) {
+      const coverSlug = decodeURIComponent(
+        url.pathname.slice("/cover/".length).replace(/\/+$/, "")
+      );
       const coverMagazine = await getMagazine(coverSlug);
 
       if (!coverMagazine || !coverMagazine.cover_path) {
@@ -232,7 +233,7 @@ export default {
       });
     }
 
-    const slug = decodeURIComponent(path);
+    const slug = decodeURIComponent(url.pathname.replace(/^\/+|\/+$/g, ""));
 
     if (!slug || slug.includes("/")) {
       return new Response("Tautan tidak valid.", {
