@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin | E-Majalah Politik Makassar</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f3f4;
+      color: #30282b;
+    }
+
+    header {
+      background: #701d32;
+      color: white;
+      padding: 20px;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand h2 {
+      margin: 0 0 5px;
+      font-size: 19px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      opacity: .85;
+    }
+
+    .logout {
+      border: 1px solid rgba(255,255,255,.7);
+      background: transparent;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #701d32;
+    }
+
+    .welcome p {
+      margin: 0;
+      color: #777;
+      font-size: 14px;
+    }
+
+    .profile {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .profile strong {
+      color: #701d32;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .stat-card span {
+      display: block;
+      color: #777;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card strong {
+      font-size: 30px;
+      color: #701d32;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .section h2 {
+      margin: 0 0 18px;
+      font-size: 18px;
+      color: #701d32;
+    }
+
+    .magazine-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .magazine-card {
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .magazine-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: contain;
+      background: #f4f1f2;
+      border-radius: 7px;
+      margin-bottom: 12px;
+    }
+
+    .magazine-card h3 {
+      font-size: 16px;
+      margin: 5px 0 8px;
+      color: #701d32;
+    }
+
+    .magazine-card p {
+      font-size: 13px;
+      color: #777;
+      line-height: 1.5;
+    }
+
+    .pdf-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 9px 13px;
+      background: #701d32;
+      color: white;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .empty, .loading {
+      padding: 25px;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .notice {
+      padding: 13px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      background: #f8eeee;
+      color: #701d32;
+      font-size: 13px;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    @media (max-width: 500px) {
+      .header-inner { align-items: flex-start; }
+      .brand h2 { font-size: 16px; }
+      .welcome h1 { font-size: 21px; }
+      .section { padding: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h2>E-MAJALAH POLITIK MAKASSAR</h2>
+      <p>Panel Administrator</p>
+    </div>
+    <button class="logout" id="logout">Logout</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="welcome">
+    <h1>Dashboard Administrator</h1>
+    <p>Kelola publikasi Majalah Pemantauan Situasi Politik Kota Makassar.</p>
+  </div>
+
+  <div class="notice" id="notice"></div>
+
+  <div class="profile">
+    <div>Selamat datang, <strong id="nama-admin">Memuat...</strong></div>
+    <div style="font-size:13px;color:#777;margin-top:6px">
+      Hak akses: <span id="peran-admin">Memeriksa...</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <span>Majalah Terbit</span>
+      <strong id="jumlah-majalah">-</strong>
+    </div>
+    <div class="stat-card">
+      <span>Status Sistem</span>
+      <strong style="font-size:20px">Aktif</strong>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>Majalah yang Telah Diterbitkan</h2>
+    <div id="daftar-majalah" class="loading">
+      Memuat data majalah...
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 E-Majalah Politik Makassar
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const supabase = window.magazineSupabase;
+
+  const namaAdmin = document.getElementById("nama-admin");
+  const peranAdmin = document.getElementById("peran-admin");
+  const jumlahMajalah = document.getElementById("jumlah-majalah");
+  const daftarMajalah = document.getElementById("daftar-majalah");
+  const notice = document.getElementById("notice");
+
+  function tampilkanPesan(teks) {
+    notice.textContent = teks;
+    notice.style.display = "block";
+  }
+
+  function buatElemen(tag, teks, className) {
+    const el = document.createElement(tag);
+    if (teks !== undefined) el.textContent = teks;
+    if (className) el.className = className;
+    return el;
+  }
+
+  async function mulaiDashboard() {
+    try {
+      if (!supabase) {
+        throw new Error("Koneksi Supabase tidak tersedia.");
+      }
+
+      const { data: sesiData, error: sesiError } =
+        await supabase.auth.getSession();
+
+      if (sesiError) throw sesiError;
+
+      const user = sesiData.session?.user;
+
+      if (!user) {
+        window.location.replace("admin.html");
+        return;
+      }
+
+      const { data: profil, error: profilError } =
+        await supabase
+          .from("profiles")
+          .select("full_name, role")
+          .eq("id", user.id)
+          .single();
+
+      if (profilError || !profil ||
+          !["admin", "super_admin"].includes(profil.role)) {
+        await supabase.auth.signOut();
+        window.location.replace("admin.html");
+        return;
+      }
+
+      namaAdmin.textContent = profil.full_name;
+      peranAdmin.textContent =
+        profil.role === "super_admin" ? "Super Admin" : "Administrator";
+
+      await muatMajalah();
+
+    } catch (error) {
+      tampilkanPesan(error.message);
+      daftarMajalah.textContent = "Data belum dapat dimuat.";
+    }
+  }
+
+  async function muatMajalah() {
+    const { data, error } = await supabase
+      .from("magazines")
+      .select("id, title, month, year, description, pdf_path, cover_path, published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    if (error) throw error;
+
+    jumlahMajalah.textContent = data.length;
+    daftarMajalah.className = "magazine-list";
+    daftarMajalah.replaceChildren();
+
+    if (data.length === 0) {
+      daftarMajalah.className = "empty";
+      daftarMajalah.textContent =
+        "Belum ada majalah yang diterbitkan. Majalah yang dipublikasikan nantinya akan muncul di sini.";
+      return;
+    }
+
+    data.forEach(function (majalah) {
+      const kartu = buatElemen("article", undefined, "magazine-card");
+
+      if (majalah.cover_path) {
+        const gambar = document.createElement("img");
+        gambar.src = supabase.storage
+          .from("magazine-covers")
+          .getPublicUrl(majalah.cover_path).data.publicUrl;
+        gambar.alt = "Sampul " + majalah.title;
+        gambar.loading = "lazy";
+        kartu.appendChild(gambar);
+      }
+
+      kartu.appendChild(buatElemen("h3", majalah.title));
+      kartu.appendChild(buatElemen("p", majalah.month + " " + majalah.year));
+
+      if (majalah.description) {
+        kartu.appendChild(buatElemen("p", majalah.description));
+      }
+
+      const link = buatElemen("a", "Baca Majalah", "pdf-link");
+      link.href = supabase.storage
+        .from("magazine-pdf")
+        .getPublicUrl(majalah.pdf_path).data.publicUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      kartu.appendChild(link);
+      daftarMajalah.appendChild(kartu);
+    });
+  }
+
+  document.getElementById("logout").addEventListener("click", async function () {
+    const yakin = confirm("Apakah kamu yakin ingin keluar dari dashboard?");
+    if (!yakin) return;
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      tampilkanPesan("Logout gagal: " + error.message);
+      return;
+    }
+
+    window.location.replace("admin.html");
+  });
+
+  mulaiDashboard();
+})();
+</script>
+
+</body>
+</html>
