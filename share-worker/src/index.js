@@ -4,19 +4,24 @@ const SUPABASE_KEY = "sb_publishable_0NhCzPSShbND5Qy2QYjY7A_Fc-Ew3ye";
 const SITE_URL = "https://olannr.github.io/majalah-politik-makassar/";
 
 const MONTHS = {
-  januari: "Januari",
-  februari: "Februari",
-  maret: "Maret",
-  april: "April",
-  mei: "Mei",
-  juni: "Juni",
-  juli: "Juli",
-  agustus: "Agustus",
-  september: "September",
-  oktober: "Oktober",
-  november: "November",
-  desember: "Desember"
+  januari: 1, january: 1, jan: 1,
+  februari: 2, february: 2, feb: 2,
+  maret: 3, march: 3, mar: 3,
+  april: 4, apr: 4,
+  mei: 5, may: 5,
+  juni: 6, june: 6, jun: 6,
+  juli: 7, july: 7, jul: 7,
+  agustus: 8, august: 8, agu: 8, aug: 8,
+  september: 9, sep: 9,
+  oktober: 10, october: 10, okt: 10, oct: 10,
+  november: 11, nov: 11,
+  desember: 12, december: 12, des: 12, dec: 12
 };
+
+function normalizeMonth(value) {
+  const key = String(value || "").trim().toLowerCase();
+  return MONTHS[key] || null;
+}
 
 function escapeHtml(value) {
   return String(value || "").replace(/[&<>"']/g, c => ({
@@ -36,38 +41,38 @@ function storageUrl(bucket, path) {
 }
 
 async function getMagazine(slug) {
-  const match = slug.match(/^([a-z]+)-(20\d{2})$/i);
+  const match = slug.match(/^([a-z]+)-(20\\d{2})$/i);
   if (!match) return null;
 
-  const month = MONTHS[match[1].toLowerCase()];
-  if (!month) return null;
+  const requestedMonth = normalizeMonth(match[1]);
+  const requestedYear = Number(match[2]);
+  if (!requestedMonth) return null;
 
   const endpoint = new URL(SUPABASE_URL + "/rest/v1/magazines");
-
   endpoint.searchParams.set(
     "select",
     "id,title,month,year,description,cover_path,status"
   );
-  endpoint.searchParams.set("month", "eq." + month);
-  endpoint.searchParams.set("year", "eq." + Number(match[2]));
   endpoint.searchParams.set("status", "eq.published");
-  endpoint.searchParams.set("limit", "1");
+  endpoint.searchParams.set("year", "eq." + requestedYear);
+  endpoint.searchParams.set("limit", "100");
 
   const response = await fetch(endpoint, {
-  headers: {
-    apikey: SUPABASE_KEY,
-  }
-});
+    headers: { apikey: SUPABASE_KEY }
+  });
 
   if (!response.ok) {
-  const errorText = await response.text();
-  throw new Error(
-    "Database error " + response.status + ": " + errorText
-  );
+    const errorText = await response.text();
+    throw new Error(
+      "Database error " + response.status + ": " + errorText
+    );
   }
 
   const rows = await response.json();
-  return rows[0] || null;
+  return rows.find(row =>
+    normalizeMonth(row.month) === requestedMonth &&
+    Number(row.year) === requestedYear
+  ) || null;
 }
 
 function renderPage(magazine, shareUrl) {
