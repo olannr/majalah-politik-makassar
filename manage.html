@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manajemen Majalah | E-Majalah Politik Makassar</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f3f4;
+      color: #30282b;
+    }
+
+    header {
+      background: #701d32;
+      color: white;
+      padding: 20px;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h2 { margin: 0 0 5px; font-size: 18px; }
+    header p { margin: 0; font-size: 12px; opacity: .85; }
+
+    .back {
+      color: white;
+      text-decoration: none;
+      border: 1px solid white;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    h1 { color: #701d32; font-size: 24px; margin: 0 0 8px; }
+    .intro { color: #777; font-size: 13px; margin-bottom: 22px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter {
+      padding: 11px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      color: #701d32;
+      font-weight: bold;
+    }
+
+    .filter.active {
+      background: #701d32;
+      color: white;
+      border-color: #701d32;
+    }
+
+    .count {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+
+    .count strong { color: #701d32; }
+
+    .magazine-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 15px;
+      min-width: 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,.035);
+    }
+
+    .cover {
+      width: 100%;
+      height: 190px;
+      object-fit: contain;
+      background: #f4f1f2;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .no-cover {
+      height: 130px;
+      background: #f4f1f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .card h3 {
+      color: #701d32;
+      font-size: 16px;
+      margin: 5px 0 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      color: #777;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      color: #666;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin: 4px 0 12px;
+    }
+
+    .status.draft {
+      background: #fff0d4;
+      color: #895500;
+    }
+
+    .status.published {
+      background: #e0f4e5;
+      color: #176b2c;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .actions button {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .btn-main { background: #701d32; color: white; }
+    .btn-light { background: #eee9eb; color: #701d32; }
+    .btn-share { background: #e6f1e9; color: #176b2c; }
+    .btn-delete { background: #fce6e6; color: #a32222; }
+
+    .message {
+      display: none;
+      padding: 13px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .loading, .empty {
+      text-align: center;
+      padding: 35px 15px;
+      background: white;
+      border-radius: 10px;
+      color: #888;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    @media(max-width: 500px) {
+      header h2 { font-size: 15px; }
+      h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h2>E-MAJALAH POLITIK MAKASSAR</h2>
+      <p>Manajemen Publikasi</p>
+    </div>
+    <a href="dashboard.html" class="back">← Dashboard</a>
+  </div>
+</header>
+
+<main>
+
+  <h1>Manajemen Majalah</h1>
+  <p class="intro">
+    Kelola draf, publikasi, informasi, dan tautan berbagi majalah.
+  </p>
+
+  <div id="pesan" class="message"></div>
+
+  <div class="toolbar">
+    <button class="filter active" data-filter="all">Semua Majalah</button>
+    <button class="filter" data-filter="draft">Draf</button>
+    <button class="filter" data-filter="published">Sudah Terbit</button>
+    <button class="filter" id="refresh">↻ Muat Ulang</button>
+  </div>
+
+  <div class="count" id="ringkasan">
+    Memuat data majalah...
+  </div>
+
+  <div id="daftar" class="loading">
+    Memeriksa akun dan memuat majalah...
+  </div>
+
+</main>
+
+<footer>
+  © 2026 E-Majalah Politik Makassar
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const supabase = window.magazineSupabase;
+  const daftar = document.getElementById("daftar");
+  const pesanBox = document.getElementById("pesan");
+  const ringkasan = document.getElementById("ringkasan");
+
+  let semuaMajalah = [];
+  let filterAktif = "all";
+  let adminSiap = false;
+
+  function tampilkanPesan(teks, berhasil) {
+    pesanBox.textContent = teks;
+    pesanBox.style.display = "block";
+    pesanBox.style.background = berhasil ? "#e1f5e5" : "#ffe5e5";
+    pesanBox.style.color = berhasil ? "#176b2c" : "#a32222";
+  }
+
+  function elemen(tag, teks, className) {
+    const item = document.createElement(tag);
+    if (teks !== undefined) item.textContent = teks;
+    if (className) item.className = className;
+    return item;
+  }
+
+  function buatTombol(teks, className, fungsi) {
+    const tombol = elemen("button", teks, className);
+    tombol.type = "button";
+    tombol.addEventListener("click", fungsi);
+    return tombol;
+  }
+
+  async function periksaAdmin() {
+    if (!supabase) {
+      window.location.replace("admin.html");
+      return;
+    }
+
+    const { data: sesiData, error: sesiError } =
+      await supabase.auth.getSession();
+
+    if (sesiError || !sesiData.session) {
+      window.location.replace("admin.html");
+      return;
+    }
+
+    const user = sesiData.session.user;
+
+    const { data: profil, error } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (error || !profil ||
+        !["admin", "super_admin"].includes(profil.role)) {
+      await supabase.auth.signOut();
+      window.location.replace("admin.html");
+      return;
+    }
+
+    adminSiap = true;
+    await muatMajalah();
+  }
+
+  async function muatMajalah() {
+    daftar.className = "loading";
+    daftar.textContent = "Memuat data majalah...";
+
+    const { data, error } = await supabase
+      .from("magazines")
+      .select("id, title, month, year, description, pdf_path, cover_path, status, published_at, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      daftar.textContent = "Gagal memuat majalah.";
+      tampilkanPesan("Gagal membaca data: " + error.message, false);
+      return;
+    }
+
+    semuaMajalah = data || [];
+
+    const jumlahDraf = semuaMajalah.filter(
+      m => m.status === "draft"
+    ).length;
+
+    const jumlahTerbit = semuaMajalah.filter(
+      m => m.status === "published"
+    ).length;
+
+    ringkasan.replaceChildren();
+
+    ringkasan.append(
+      elemen("strong", semuaMajalah.length),
+      document.createTextNode(" total majalah  |  "),
+      elemen("strong", jumlahDraf),
+      document.createTextNode(" draf  |  "),
+      elemen("strong", jumlahTerbit),
+      document.createTextNode(" sudah terbit")
+    );
+
+    tampilkanDaftar();
+  }
+
+  function tampilkanDaftar() {
+    daftar.replaceChildren();
+    daftar.className = "magazine-list";
+
+    const hasil = semuaMajalah.filter(m =>
+      filterAktif === "all" || m.status === filterAktif
+    );
+
+    if (hasil.length === 0) {
+      daftar.className = "empty";
+      daftar.textContent = "Belum ada majalah pada kategori ini.";
+      return;
+    }
+
+    hasil.forEach(majalah => {
+      const kartu = elemen("article", undefined, "card");
+
+      if (majalah.cover_path) {
+        const gambar = document.createElement("img");
+        gambar.className = "cover";
+        gambar.src = supabase.storage
+          .from("magazine-covers")
+          .getPublicUrl(majalah.cover_path).data.publicUrl;
+        gambar.alt = "Sampul " + majalah.title;
+        gambar.loading = "lazy";
+        kartu.appendChild(gambar);
+      } else {
+        kartu.appendChild(
+          elemen("div", "Sampul belum tersedia", "no-cover")
+        );
+      }
+
+      kartu.appendChild(elemen("h3", majalah.title));
+
+      kartu.appendChild(
+        elemen("div", majalah.month + " " + majalah.year, "meta")
+      );
+
+      kartu.appendChild(
+        elemen(
+          "span",
+          majalah.status === "published" ? "SUDAH TERBIT" : "DRAF",
+          "status " + majalah.status
+        )
+      );
+
+      if (majalah.description) {
+        kartu.appendChild(
+          elemen("p", majalah.description, "description")
+        );
+      }
+
+      const linkPDF = supabase.storage
+        .from("magazine-pdf")
+        .getPublicUrl(majalah.pdf_path).data.publicUrl;
+
+      const aksi = elemen("div", undefined, "actions");
+
+      aksi.appendChild(
+        buatTombol("✎ EDIT", "btn-light", () => editMajalah(majalah))
+      );
+
+      if (majalah.status === "draft") {
+        aksi.appendChild(
+          buatTombol("TERBITKAN", "btn-main", () =>
+            ubahStatus(majalah, "published")
+          )
+        );
+      } else {
+        aksi.appendChild(
+          buatTombol("KEMBALI KE DRAF", "btn-light", () =>
+            ubahStatus(majalah, "draft")
+          )
+        );
+      }
+
+      if (majalah.status === "published") {
+        aksi.appendChild(
+          buatTombol("↗ BAGIKAN", "btn-share", () =>
+            bagikanMajalah(majalah, linkPDF)
+          )
+        );
+      }
+
+      aksi.appendChild(
+        buatTombol("HAPUS", "btn-delete", () =>
+          hapusMajalah(majalah)
+        )
+      );
+
+      kartu.appendChild(aksi);
+      daftar.appendChild(kartu);
+    });
+  }
+
+  async function editMajalah(majalah) {
+    const judul = prompt("Ubah judul majalah:", majalah.title);
+    if (judul === null) return;
+
+    if (!judul.trim()) {
+      tampilkanPesan("Judul tidak boleh kosong.", false);
+      return;
+    }
+
+    const bulan = prompt("Ubah bulan majalah:", majalah.month);
+    if (bulan === null) return;
+
+    const tahunInput = prompt("Ubah tahun majalah:", majalah.year);
+    if (tahunInput === null) return;
+
+    const tahun = Number(tahunInput);
+
+    if (!Number.isInteger(tahun) || tahun < 2000 || tahun > 2100) {
+      tampilkanPesan("Tahun tidak valid.", false);
+      return;
+    }
+
+    const deskripsi = prompt(
+      "Ubah deskripsi majalah:",
+      majalah.description || ""
+    );
+
+    if (deskripsi === null) return;
+
+    const { error } = await supabase
+      .from("magazines")
+      .update({
+        title: judul.trim(),
+        month: bulan.trim(),
+        year: tahun,
+        description: deskripsi.trim() || null
+      })
+      .eq("id", majalah.id);
+
+    if (error) {
+      tampilkanPesan("Gagal mengedit: " + error.message, false);
+      return;
+    }
+
+    tampilkanPesan("Informasi majalah berhasil diperbarui.", true);
+    await muatMajalah();
+  }
+
+  async function ubahStatus(majalah, statusBaru) {
+    const tindakan = statusBaru === "published"
+      ? "menerbitkan"
+      : "mengembalikan ke draf";
+
+    if (!confirm("Yakin ingin " + tindakan + " majalah ini?")) return;
+
+    const { error } = await supabase
+      .from("magazines")
+      .update({
+        status: statusBaru,
+        published_at: statusBaru === "published"
+          ? new Date().toISOString()
+          : null
+      })
+      .eq("id", majalah.id);
+
+    if (error) {
+      tampilkanPesan("Gagal mengubah status: " + error.message, false);
+      return;
+    }
+
+    tampilkanPesan(
+      statusBaru === "published"
+        ? "Majalah berhasil diterbitkan."
+        : "Majalah berhasil dikembalikan ke draf.",
+      true
+    );
+
+    await muatMajalah();
+  }
+
+  async function bagikanMajalah(majalah, url) {
+    const dataBagikan = {
+      title: majalah.title,
+      text: "Baca " + majalah.title +
+        " - Majalah Pemantauan Situasi Politik Makassar.",
+      url: url
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(dataBagikan);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          tampilkanPesan("Fitur berbagi tidak tersedia. Gunakan salin tautan.", false);
+        }
+      }
+    } else {
+      await salinTautan(url);
+    }
+  }
+
+  async function salinTautan(url) {
+    try {
+      await navigator.clipboard.writeText(url);
+      tampilkanPesan("Tautan PDF berhasil disalin.", true);
+    } catch (error) {
+      window.prompt("Salin tautan berikut:", url);
+    }
+  }
+
+  async function hapusMajalah(majalah) {
+    const yakin = confirm(
+      "PERHATIAN!\n\n" +
+      "Kamu akan menghapus majalah:\n" +
+      majalah.title + "\n\n" +
+      "Data database dan file PDF serta sampul akan dihapus.\n" +
+      "Tindakan ini tidak dapat dibatalkan.\n\n" +
+      "Lanjutkan?"
+    );
+
+    if (!yakin) return;
+
+    const tombol = document.activeElement;
+    if (tombol) tombol.disabled = true;
+
+    try {
+      const { error: hapusDataError } = await supabase
+        .from("magazines")
+        .delete()
+        .eq("id", majalah.id);
+
+      if (hapusDataError) throw hapusDataError;
+
+      const filePDF = await supabase.storage
+        .from("magazine-pdf")
+        .remove([majalah.pdf_path]);
+
+      if (filePDF.error) {
+        tampilkanPesan(
+          "Data majalah telah dihapus, tetapi file PDF gagal dihapus: " +
+          filePDF.error.message,
+          false
+        );
+        await muatMajalah();
+        return;
+      }
+
+      if (majalah.cover_path) {
+        const fileCover = await supabase.storage
+          .from("magazine-covers")
+          .remove([majalah.cover_path]);
+
+        if (fileCover.error) {
+          tampilkanPesan(
+            "Data dan PDF terhapus, tetapi sampul gagal dihapus: " +
+            fileCover.error.message,
+            false
+          );
+          await muatMajalah();
+          return;
+        }
+      }
+
+      tampilkanPesan("Majalah dan file terkait berhasil dihapus.", true);
+      await muatMajalah();
+
+    } catch (error) {
+      tampilkanPesan("Gagal menghapus majalah: " + error.message, false);
+      await muatMajalah();
+    }
+  }
+
+  document.querySelectorAll(".filter").forEach(tombol => {
+    tombol.addEventListener("click", function () {
+      if (!this.dataset.filter) return;
+
+      filterAktif = this.dataset.filter;
+
+      document.querySelectorAll(".filter[data-filter]").forEach(item => {
+        item.classList.toggle("active", item === this);
+      });
+
+      tampilkanDaftar();
+    });
+  });
+
+  document.getElementById("refresh").addEventListener("click", async () => {
+    if (adminSiap) await muatMajalah();
+  });
+
+  periksaAdmin().catch(error => {
+    daftar.textContent = "Gagal memuat halaman.";
+    tampilkanPesan(error.message, false);
+  });
+
+})();
+</script>
+
+</body>
+</html>
