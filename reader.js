@@ -5,7 +5,8 @@
 
 "use strict";
 
-const PDF_URL = "Februari-2026-kompres.pdf";
+let PDF_URL = "";
+const MAGAZINE_ID = new URLSearchParams(window.location.search).get("id");
 
 const bookElement = document.getElementById("book");
 const bookHolder = document.getElementById("book-holder");
@@ -35,8 +36,7 @@ let flipReady = false;
 
 /* SIMPAN POSISI MEMBACA */
 
-const STORAGE_KEY =
-  "majalah-politik-makassar:last-page:" + PDF_URL;
+let STORAGE_KEY = "";
 
 function saveReadingPosition() {
   try {
@@ -838,6 +838,52 @@ async function startReader() {
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    statusText.textContent = "Mengambil data majalah...";
+
+    const supabase = window.magazineSupabase;
+
+    if (!supabase) {
+      throw new Error("Koneksi Supabase tidak tersedia.");
+    }
+
+    if (!MAGAZINE_ID) {
+      throw new Error("ID majalah tidak ditemukan. Silakan buka majalah dari katalog.");
+    }
+
+    const { data: majalah, error: magazineError } = await supabase
+      .from("magazines")
+      .select("id, title, month, year, pdf_path, status")
+      .eq("id", MAGAZINE_ID)
+      .eq("status", "published")
+      .single();
+
+    if (magazineError) {
+      throw new Error("Data majalah tidak dapat ditemukan: " + magazineError.message);
+    }
+
+    if (!majalah || !majalah.pdf_path) {
+      throw new Error("File PDF majalah belum tersedia.");
+    }
+
+    PDF_URL = supabase.storage
+      .from("magazine-pdf")
+      .getPublicUrl(majalah.pdf_path).data.publicUrl;
+
+    if (!PDF_URL) {
+      throw new Error("Alamat PDF majalah tidak berhasil dibuat.");
+    }
+
+    const titleElement = document.getElementById("magazine-title");
+    if (titleElement) {
+      titleElement.textContent =
+        "Edisi " + majalah.month + " " + majalah.year;
+    }
+
+    document.title = majalah.title + " | Pemantauan Situasi Politik Makassar";
+
+    STORAGE_KEY =
+      "majalah-politik-makassar:last-page:" + majalah.id;
 
     statusText.textContent = "Membuka file majalah...";
 
