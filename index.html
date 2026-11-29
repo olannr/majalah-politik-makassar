@@ -521,6 +521,11 @@
       const readerUrl =
         "reader.html?id=" + encodeURIComponent(majalah.id);
 
+      const shareUrl =
+        "https://majalah-politik-makassar.olanakuntpp.workers.dev/" +
+        encodeURIComponent(String(majalah.month).trim().toLowerCase()) +
+        "-" + encodeURIComponent(majalah.year);
+
       tombolBaca.href = readerUrl;
       tombolBaca.target = "_blank";
       tombolBaca.rel = "noopener noreferrer";
@@ -542,7 +547,7 @@
           text:
             "Baca " + majalah.title +
             " - Majalah Pemantauan Situasi Politik Makassar.",
-          url: new URL(readerUrl, window.location.href).href
+          url: shareUrl
         };
 
         if (navigator.share) {
@@ -551,13 +556,13 @@
             await navigator.share(dataBagikan);
           } catch (error) {
             if (error.name !== "AbortError") {
-              salinTautan(new URL(readerUrl, window.location.href).href);
+              salinTautan(shareUrl);
             }
           }
 
         } else {
 
-          salinTautan(new URL(readerUrl, window.location.href).href);
+          salinTautan(shareUrl);
 
         }
 
