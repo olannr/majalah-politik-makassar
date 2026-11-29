@@ -310,7 +310,8 @@
         >
         <span class="hint">
           Format JPG, PNG, atau WEBP. Maksimal 5 MB.
-          Sampul bersifat opsional.
+          Sampul akan otomatis diubah menjadi JPG dan dikompres maksimal 500 KB
+          sebelum disimpan. Sampul bersifat opsional.
         </span>
       </div>
 
@@ -424,6 +425,61 @@
     adminProfil = profil;
   }
 
+  // Mengompres sampul di browser sebelum dikirim ke Supabase.
+  // File asli tidak diubah; hanya salinan JPEG hasil kompresi yang diunggah.
+  async function kompresSampul(file, batasByte = 500 * 1024) {
+    let bitmap;
+
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch (error) {
+      throw new Error("Gambar sampul tidak dapat dibaca. Coba gunakan JPG, PNG, atau WEBP lain.");
+    }
+
+    try {
+      const batasDimensi = 1600;
+      const skala = Math.min(1, batasDimensi / Math.max(bitmap.width, bitmap.height));
+      let lebar = Math.max(1, Math.round(bitmap.width * skala));
+      let tinggi = Math.max(1, Math.round(bitmap.height * skala));
+
+      const canvas = document.createElement("canvas");
+      const konteks = canvas.getContext("2d", { alpha: false });
+
+      if (!konteks) {
+        throw new Error("Browser tidak mendukung proses kompresi gambar.");
+      }
+
+      for (let percobaanUkuran = 0; percobaanUkuran < 5; percobaanUkuran++) {
+        canvas.width = lebar;
+        canvas.height = tinggi;
+        konteks.fillStyle = "#ffffff";
+        konteks.fillRect(0, 0, lebar, tinggi);
+        konteks.drawImage(bitmap, 0, 0, lebar, tinggi);
+
+        for (const kualitas of [0.86, 0.78, 0.70, 0.62, 0.54, 0.46]) {
+          const blob = await new Promise(resolve =>
+            canvas.toBlob(resolve, "image/jpeg", kualitas)
+          );
+
+          if (!blob) {
+            throw new Error("Gagal membuat gambar hasil kompresi.");
+          }
+
+          if (blob.size <= batasByte) {
+            return blob;
+          }
+        }
+
+        lebar = Math.max(1, Math.round(lebar * 0.8));
+        tinggi = Math.max(1, Math.round(tinggi * 0.8));
+      }
+
+      throw new Error("Sampul belum dapat diperkecil hingga 500 KB. Silakan gunakan gambar dengan resolusi lebih rendah.");
+    } finally {
+      bitmap.close();
+    }
+  }
+
   async function simpanMajalah(statusTerbit) {
     if (!adminUser || !adminProfil) {
       pesan("Sesi administrator tidak tersedia. Silakan login kembali.", false);
@@ -492,13 +548,16 @@
       if (pdfError) throw pdfError;
 
       if (fileSampul) {
-        const namaSampul = Date.now() + "-" + namaAman(fileSampul.name);
+        pesan("Sedang mengompres gambar sampul agar ringan untuk katalog dan pratinjau WhatsApp...", true);
+        const sampulKompres = await kompresSampul(fileSampul);
+        const namaSampul = Date.now() + "-" +
+          namaAman(fileSampul.name.replace(/\\.[^.]+$/, "")) + ".jpg";
         coverPath = folder + "/" + namaSampul;
 
         const { error: coverError } = await supabase.storage
           .from("magazine-covers")
-          .upload(coverPath, fileSampul, {
-            contentType: fileSampul.type,
+          .upload(coverPath, sampulKompres, {
+            contentType: "image/jpeg",
             upsert: false
           });
 
