@@ -53,7 +53,7 @@ async function load(){
  list.textContent="Memuat daftar edisi...";
  const {data,error}=await db.from("magazines").select("id,title,month,year,cover_path,status").order("year",{ascending:false});
  if(error){say("Gagal memuat daftar: "+error.message,false);return;}
- issues=(data||[]).filter(x=>x.cover_path && ["Februari","Maret","Oktober"].includes(String(x.month)));
+ issues=(data||[]).filter(x=>x.cover_path && Number(x.year)===2026 && ["Februari","Maret","Oktober"].includes(String(x.month)));
  render();
 }
 function render(){
