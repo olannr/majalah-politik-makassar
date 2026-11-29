@@ -198,6 +198,35 @@ export default {
       );
     }
 
+    // Temporary diagnostic route: inspect metadata image URL and origin response.
+    if (url.pathname.startsWith("/debug/")) {
+      const debugSlug = decodeURIComponent(
+        url.pathname.slice("/debug/".length).replace(/\/+$/, "")
+      );
+      const debugMagazine = await getMagazine(debugSlug);
+
+      if (!debugMagazine) {
+        return Response.json({ ok: false, error: "Edisi tidak ditemukan." }, { status: 404 });
+      }
+
+      const debugImageUrl = storageUrl("magazine-covers", debugMagazine.cover_path);
+      const debugResponse = await fetch(debugImageUrl);
+      return Response.json({
+        ok: debugResponse.ok,
+        title: debugMagazine.title,
+        month: debugMagazine.month,
+        year: debugMagazine.year,
+        cover_path: debugMagazine.cover_path,
+        og_image: debugImageUrl,
+        image_status: debugResponse.status,
+        image_content_type: debugResponse.headers.get("content-type"),
+        image_content_length: debugResponse.headers.get("content-length"),
+        image_cache_control: debugResponse.headers.get("cache-control")
+      }, {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
+
     // Match cover routes directly from the original URL path.
     // This avoids path-normalization issues in image requests.
     if (url.pathname.startsWith("/cover/")) {
