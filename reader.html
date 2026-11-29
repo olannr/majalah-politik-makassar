@@ -178,6 +178,43 @@ button.active {
   font-size: 13px;
 }
 
+/* NAVIGASI LOMPAT HALAMAN */
+
+.jump-control {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jump-control label {
+  font-size: 13px;
+  color: #74696b;
+}
+
+.jump-control input {
+  width: 85px;
+  height: 38px;
+  border: 1px solid #cdbdc1;
+  border-radius: 7px;
+  padding: 7px 9px;
+  text-align: center;
+  font-size: 14px;
+  color: #30272a;
+  background: white;
+}
+
+.jump-control input:focus {
+  outline: 2px solid #b77b8a;
+  border-color: #701D32;
+}
+
+.jump-control button {
+  height: 38px;
+  padding: 0 16px;
+}
+
 /* PERANGKAT LAYAR PENUH */
 
 #fullscreen-tools {
@@ -230,6 +267,29 @@ button.active {
   color: white;
   min-width: 45px;
   font-size: 13px;
+}
+
+#fullscreen-tools .jump-control {
+  gap: 4px;
+}
+
+#fullscreen-tools .jump-control label {
+  color: white;
+  font-size: 11px;
+}
+
+#fullscreen-tools .jump-control input {
+  width: 58px;
+  height: 34px;
+  padding: 5px;
+  font-size: 12px;
+}
+
+#fullscreen-tools .jump-control button {
+  height: 34px;
+  padding: 0 9px;
+  min-width: auto;
+  font-size: 12px;
 }
 
 /* MODE GESER */
@@ -348,6 +408,10 @@ button.active {
     padding: 10px 11px;
     font-size: 12px;
   }
+
+  .jump-control {
+    gap: 6px;
+  }
 }
 </style>
 
@@ -356,7 +420,7 @@ button.active {
 
 <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
 
-<script defer src="reader.js?v=3"></script>
+<script defer src="reader.js?v=4"></script>
 
 </head>
 
@@ -416,6 +480,18 @@ button.active {
 
       <button id="zoom-reset">Reset</button>
 
+      <div class="jump-control">
+        <label for="fs-jump-page">Halaman</label>
+        <input
+          type="number"
+          id="fs-jump-page"
+          min="1"
+          value="1"
+          inputmode="numeric"
+        >
+        <button id="fs-jump-button">Buka</button>
+      </div>
+
       <button id="fs-next">❯</button>
 
       <button id="exit-fullscreen">Keluar ✕</button>
@@ -439,9 +515,7 @@ button.active {
       </div>
 
       <div id="progress-track">
-
         <div id="progress-bar"></div>
-
       </div>
 
     </div>
@@ -457,6 +531,29 @@ button.active {
     <span id="page-number">Sampul</span>
 
     <button id="next">Berikutnya →</button>
+
+  </div>
+
+  <!-- LOMPAT KE HALAMAN -->
+
+  <div class="controls">
+
+    <div class="jump-control">
+
+      <label for="jump-page">Lompat ke halaman:</label>
+
+      <input
+        type="number"
+        id="jump-page"
+        min="1"
+        value="1"
+        inputmode="numeric"
+        placeholder="Nomor"
+      >
+
+      <button id="jump-button">Buka</button>
+
+    </div>
 
   </div>
 
@@ -486,6 +583,9 @@ button.active {
 
     • <strong>Membalik halaman:</strong>
     geser atau tarik sudut halaman ke kiri atau kanan.<br>
+
+    • <strong>Lompat ke halaman:</strong>
+    masukkan nomor halaman yang ingin dibaca, lalu tekan Buka.<br>
 
     • <strong>Memperbesar:</strong>
     gunakan tombol + atau cubit layar dengan dua jari saat layar penuh.<br>
