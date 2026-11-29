@@ -86,10 +86,14 @@ function renderPage(magazine, shareUrl) {
 
   // Point social preview metadata directly to the public Supabase
   // Storage image URL, which provides the original image response.
-  const image = storageUrl(
+  const imageBase = storageUrl(
     "magazine-covers",
     magazine.cover_path
   );
+  // Version the image URL so social crawlers can refresh previously cached previews.
+  const image = imageBase
+    ? imageBase + "?v=" + encodeURIComponent(magazine.id)
+    : "";
 
   const readerUrl = SITE_URL +
     "reader.html?id=" + encodeURIComponent(magazine.id);
