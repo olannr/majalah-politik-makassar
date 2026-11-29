@@ -57,7 +57,6 @@ async function getMagazine(slug) {
   headers: {
     apikey: SUPABASE_KEY
   }
-});
   });
 
   if (!response.ok) {
