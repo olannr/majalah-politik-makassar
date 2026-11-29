@@ -33,6 +33,40 @@ let rendering = new Map();
 
 let flipReady = false;
 
+/* SIMPAN POSISI MEMBACA */
+
+const STORAGE_KEY =
+  "majalah-politik-makassar:last-page:" + PDF_URL;
+
+function saveReadingPosition() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      String(currentIndex)
+    );
+  } catch (error) {
+    console.log("Posisi membaca tidak dapat disimpan:", error);
+  }
+}
+
+function getSavedReadingPosition() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved === null) return 0;
+
+    const index = Number(saved);
+
+    if (!Number.isInteger(index)) return 0;
+
+    return Math.max(0, Math.min(index, totalPages - 1));
+
+  } catch (error) {
+    console.log("Posisi membaca tidak dapat diambil:", error);
+    return 0;
+  }
+}
+
 /* UKURAN HALAMAN */
 
 function calculateDimensions() {
