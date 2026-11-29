@@ -84,10 +84,12 @@ function renderPage(magazine, shareUrl) {
     "Baca " + title +
     " melalui E-Majalah Politik Makassar.";
 
-  const image = storageUrl(
-    "magazine-covers",
-    magazine.cover_path
-  );
+  // Serve the cover through this Worker so social crawlers
+  // fetch the image from the same public host as the share page.
+  const slug = String(magazine.month).trim().toLowerCase() +
+    "-" + magazine.year;
+  const image = "https://majalah-politik-makassar.olanakuntpp.workers.dev/cover/" +
+    encodeURIComponent(slug);
 
   const readerUrl = SITE_URL +
     "reader.html?id=" + encodeURIComponent(magazine.id);
@@ -196,9 +198,41 @@ export default {
       );
     }
 
-    const slug = decodeURIComponent(
-      url.pathname.replace(/^\/+|\/+$/g, "")
-    );
+    const path = url.pathname.replace(/^\\/+|\\/+$/g, "");
+
+    // Proxy public cover images through the Worker for WhatsApp previews.
+    if (path.startsWith("cover/")) {
+      const coverSlug = decodeURIComponent(path.slice("cover/".length));
+      const coverMagazine = await getMagazine(coverSlug);
+
+      if (!coverMagazine || !coverMagazine.cover_path) {
+        return new Response("Sampul tidak ditemukan.", { status: 404 });
+      }
+
+      const sourceUrl = storageUrl("magazine-covers", coverMagazine.cover_path);
+      const coverResponse = await fetch(sourceUrl);
+
+      if (!coverResponse.ok) {
+        return new Response("Gagal mengambil gambar sampul.", {
+          status: coverResponse.status
+        });
+      }
+
+      const contentType = coverResponse.headers.get("content-type") || "application/octet-stream";
+      if (!contentType.toLowerCase().startsWith("image/")) {
+        return new Response("Berkas sampul bukan gambar.", { status: 415 });
+      }
+
+      return new Response(coverResponse.body, {
+        headers: {
+          "content-type": contentType,
+          "cache-control": "public, max-age=86400, s-maxage=86400",
+          "x-content-type-options": "nosniff"
+        }
+      });
+    }
+
+    const slug = decodeURIComponent(path);
 
     if (!slug || slug.includes("/")) {
       return new Response("Tautan tidak valid.", {
