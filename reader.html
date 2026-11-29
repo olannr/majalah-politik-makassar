@@ -415,12 +415,15 @@ button.active {
 }
 </style>
 
+<!-- KONEKSI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+
 <!-- PUSTAKA PEMBACA -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
 <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
-
-<script defer src="reader.js?v=4"></script>
+<script defer src="reader.js?v=5"></script>
 
 </head>
 
@@ -434,7 +437,7 @@ button.active {
 
 <main>
 
-  <h1>Edisi Februari 2026</h1>
+  <h1 id="magazine-title">Memuat majalah...</h1>
 
   <div class="subtitle">
     Majalah Pemantauan Situasi Politik Makassar
