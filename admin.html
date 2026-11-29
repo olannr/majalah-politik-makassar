@@ -245,13 +245,14 @@
           throw new Error("Akun ini tidak memiliki hak akses administrator.");
         }
 
-        tampilkanPesan(
-          "Login berhasil. Selamat datang, " + profil.full_name +
-          ". Tahap berikutnya adalah membuka dashboard administrator.",
-          true
-        );
+tampilkanPesan(
+  "Login berhasil. Mengalihkan ke dashboard...",
+  true
+);
 
-        tombolLogin.textContent = "LOGIN BERHASIL";
+tombolLogin.textContent = "MEMBUKA DASHBOARD...";
+
+window.location.href = "dashboard.html";
 
       } catch (error) {
         tampilkanPesan(error.message, false);
