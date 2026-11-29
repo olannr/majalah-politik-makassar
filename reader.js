@@ -665,7 +665,7 @@ bookArea.addEventListener("pointerdown", event => {
       bookArea.setPointerCapture(event.pointerId);
     } catch (error) {}
   }
-});
+}, true);
 
 bookArea.addEventListener("pointermove", event => {
   if (!pointers.has(event.pointerId)) return;
@@ -707,7 +707,7 @@ bookArea.addEventListener("pointermove", event => {
     zoomScroll.scrollLeft = scrollStartX - dx;
     zoomScroll.scrollTop = scrollStartY - dy;
   }
-}, { passive: false });
+}, { passive: false, capture: true });
 
 function removePointer(event) {
   pointers.delete(event.pointerId);
