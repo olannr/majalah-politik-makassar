@@ -41,7 +41,7 @@ function storageUrl(bucket, path) {
 }
 
 async function getMagazine(slug) {
-  const match = slug.match(/^([a-z]+)-(20\\d{2})$/i);
+  const match = slug.match(/^([a-z]+)-(20\d{2})$/i);
   if (!match) return null;
 
   const requestedMonth = normalizeMonth(match[1]);
