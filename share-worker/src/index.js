@@ -211,10 +211,10 @@ export default {
       return renderPage(magazine, url.href);
 
     } catch (error) {
-      return new Response(
-        "Gagal memuat informasi majalah.",
-        { status: 502 }
-      );
+  return new Response(
+    "Gagal memuat informasi majalah: " + error.message,
+    { status: 502 }
+  );
     }
   }
 };
