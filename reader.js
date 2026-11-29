@@ -44,8 +44,20 @@ function saveReadingPosition() {
       STORAGE_KEY,
       String(currentIndex)
     );
+
+    console.log(
+      "Posisi membaca berhasil disimpan:",
+      currentIndex
+    );
+
   } catch (error) {
-    console.log("Posisi membaca tidak dapat disimpan:", error);
+    console.error(
+      "Gagal menyimpan posisi membaca:",
+      error
+    );
+
+    statusText.textContent =
+      "Gagal menyimpan posisi membaca.";
   }
 }
 
@@ -59,10 +71,17 @@ function getSavedReadingPosition() {
 
     if (!Number.isInteger(index)) return 0;
 
-    return Math.max(0, Math.min(index, totalPages - 1));
+    return Math.max(
+      0,
+      Math.min(index, totalPages - 1)
+    );
 
   } catch (error) {
-    console.log("Posisi membaca tidak dapat diambil:", error);
+    console.error(
+      "Gagal mengambil posisi membaca:",
+      error
+    );
+
     return 0;
   }
 }
@@ -197,6 +216,7 @@ async function buildReader(startIndex = 0) {
     } catch (error) {
       console.log(error);
     }
+
     pageFlip = null;
   }
 
@@ -236,7 +256,7 @@ async function buildReader(startIndex = 0) {
     bookElement.querySelectorAll(".page")
   );
 
-pageFlip.on("flip", async event => {
+  pageFlip.on("flip", async event => {
     currentIndex = event.data;
 
     // SIMPAN POSISI MEMBACA
@@ -687,6 +707,20 @@ document.addEventListener("keydown", event => {
   if (event.key === "0") resetZoom();
 });
 
+/* SIMPAN POSISI SAAT MENINGGALKAN HALAMAN */
+
+window.addEventListener("pagehide", () => {
+  if (pageFlip && flipReady) {
+    saveReadingPosition();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && pageFlip && flipReady) {
+    saveReadingPosition();
+  }
+});
+
 /* MULAI PEMBACA */
 
 async function startReader() {
@@ -716,23 +750,25 @@ async function startReader() {
       throw new Error("PDF tidak memiliki halaman.");
     }
 
-statusText.textContent = "Memeriksa posisi membaca terakhir...";
+    // AMBIL POSISI TERAKHIR
+    statusText.textContent =
+      "Memeriksa posisi membaca terakhir...";
 
-// AMBIL POSISI TERAKHIR
-const savedIndex = getSavedReadingPosition();
+    const savedIndex = getSavedReadingPosition();
 
-currentIndex = savedIndex;
+    currentIndex = savedIndex;
 
-// BUKA MAJALAH DARI HALAMAN TERAKHIR
-await buildReader(savedIndex);
+    // BUKA MAJALAH DARI POSISI TERAKHIR
+    await buildReader(savedIndex);
 
-if (savedIndex > 0) {
-  statusText.textContent =
-    "Melanjutkan bacaan dari halaman " +
-    (savedIndex + 1) + ".";
-} else {
-  statusText.textContent = "Majalah siap dibaca.";
-}
+    if (savedIndex > 0) {
+      statusText.textContent =
+        "Melanjutkan bacaan dari halaman " +
+        (savedIndex + 1) + ".";
+    } else {
+      statusText.textContent = "Majalah siap dibaca.";
+    }
+
   } catch (error) {
     console.error(error);
 
