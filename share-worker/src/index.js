@@ -84,12 +84,12 @@ function renderPage(magazine, shareUrl) {
     "Baca " + title +
     " melalui E-Majalah Politik Makassar.";
 
-  // Serve the cover through this Worker so social crawlers
-  // fetch the image from the same public host as the share page.
-  const slug = String(magazine.month).trim().toLowerCase() +
-    "-" + magazine.year;
-  const image = "https://majalah-politik-makassar.olanakuntpp.workers.dev/cover/" +
-    encodeURIComponent(slug);
+  // Point social preview metadata directly to the public Supabase
+  // Storage image URL, which provides the original image response.
+  const image = storageUrl(
+    "magazine-covers",
+    magazine.cover_path
+  );
 
   const readerUrl = SITE_URL +
     "reader.html?id=" + encodeURIComponent(magazine.id);
