@@ -569,10 +569,10 @@ function zoomIn() {
 }
 
 function zoomOut() {
-  zoom = Math.max(1, zoom - 0.2);
+  zoom = Math.max(0.25, zoom - 0.2);
   updateZoom();
 
-  if (zoom === 1) {
+  if (zoom <= 0.25) {
     zoomScroll.scrollLeft = 0;
     zoomScroll.scrollTop = 0;
   }
@@ -612,6 +612,9 @@ document.getElementById("fs-pan").onclick = () => {
 
 /* PINCH DAN PANNING */
 
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 3;
+
 let pointers = new Map();
 
 let dragging = false;
@@ -627,6 +630,11 @@ function pointerDistance(a, b) {
 }
 
 bookArea.addEventListener("pointerdown", event => {
+  if (panMode) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   pointers.set(event.pointerId, {
     x: event.clientX,
     y: event.clientY
@@ -662,6 +670,11 @@ bookArea.addEventListener("pointerdown", event => {
 bookArea.addEventListener("pointermove", event => {
   if (!pointers.has(event.pointerId)) return;
 
+  if (panMode) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   pointers.set(event.pointerId, {
     x: event.clientX,
     y: event.clientY
@@ -675,8 +688,8 @@ bookArea.addEventListener("pointermove", event => {
 
     if (pinchDistance > 0) {
       zoom = Math.max(
-        1,
-        Math.min(3, pinchZoom * distance / pinchDistance)
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, pinchZoom * distance / pinchDistance)
       );
 
       updateZoom();
