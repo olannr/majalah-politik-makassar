@@ -56,7 +56,6 @@ async function getMagazine(slug) {
   const response = await fetch(endpoint, {
   headers: {
     apikey: SUPABASE_KEY,
-    Authorization: "Bearer " + SUPABASE_KEY
   }
 });
 
