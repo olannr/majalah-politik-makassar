@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompres Sampul Arsip | E-Majalah Politik Makassar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f3f4;color:#30282b}
+header{background:#701d32;color:#fff;padding:18px}header div,main{max-width:850px;margin:auto}
+header a{color:#fff}main{padding:24px 16px}.panel,.item{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px}
+h1{color:#701d32;font-size:22px;margin:0 0 8px}.muted{color:#777;font-size:13px;line-height:1.6}
+button{border:0;border-radius:8px;padding:12px 15px;font-weight:bold;cursor:pointer;background:#701d32;color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}.item{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.item img{width:76px;height:100px;object-fit:contain;background:#eee;border-radius:5px}
+.info{flex:1;min-width:160px}.info strong{display:block;color:#701d32;margin-bottom:5px}.status{font-size:12px;color:#666;line-height:1.5}
+#message{display:none;padding:13px;border-radius:8px;margin-bottom:14px;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><div><strong>E-MAJALAH POLITIK MAKASSAR</strong><p style="margin:5px 0 0;font-size:12px">Pemeliharaan Sampul Arsip</p><a href="dashboard.html">← Kembali ke Dashboard</a></div></header>
+<main>
+<section class="panel">
+<h1>Kompres Ulang Sampul Majalah Lama</h1>
+<p class="muted">Alat ini mengompres sampul edisi lama menjadi JPG maksimal 500 KB. File PDF, judul, deskripsi, dan data publikasi tidak diubah. File sampul akan ditimpa pada lokasi penyimpanan yang sama agar tautan sampul tetap berlaku.</p>
+<p class="muted"><strong>Catatan:</strong> Jalankan saat menggunakan akun administrator. Jangan tutup halaman selama proses berlangsung.</p>
+<div id="message"></div>
+<button id="reload" type="button">Muat Daftar Edisi</button>
+</section>
+<div id="list" class="panel muted">Memeriksa akun administrator...</div>
+</main>
+<script>
+(function(){
+"use strict";
+const db=window.magazineSupabase;
+const list=document.getElementById("list");
+const message=document.getElementById("message");
+const limit=500*1024;
+let issues=[];
+function say(text,ok){message.style.display="block";message.textContent=text;message.style.background=ok?"#e1f5e5":"#ffe5e5";message.style.color=ok?"#176b2c":"#a32222";}
+function publicUrl(path){return db.storage.from("magazine-covers").getPublicUrl(path).data.publicUrl;}
+async function checkAdmin(){
+ if(!db){location.replace("admin.html");return;}
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){location.replace("admin.html");return;}
+ const {data:profile,error:pe}=await db.from("profiles").select("role").eq("id",data.session.user.id).single();
+ if(pe||!profile||!["admin","super_admin"].includes(profile.role)){await db.auth.signOut();location.replace("admin.html");return;}
+ await load();
+}
+async function load(){
+ list.textContent="Memuat daftar edisi...";
+ const {data,error}=await db.from("magazines").select("id,title,month,year,cover_path,status").order("year",{ascending:false});
+ if(error){say("Gagal memuat daftar: "+error.message,false);return;}
+ issues=(data||[]).filter(x=>x.cover_path && ["Februari","Maret","Oktober"].includes(String(x.month)));
+ render();
+}
+function render(){
+ list.replaceChildren();
+ if(!issues.length){list.textContent="Tidak ada sampul arsip yang perlu diperiksa.";return;}
+ issues.forEach(issue=>{
+  const card=document.createElement("div");card.className="item";
+  const img=document.createElement("img");img.src=publicUrl(issue.cover_path);img.alt="Sampul "+issue.title;
+  const info=document.createElement("div");info.className="info";
+  const title=document.createElement("strong");title.textContent=issue.title+" — "+issue.month+" "+issue.year;
+  const status=document.createElement("div");status.className="status";status.textContent=issue.status==="published"?"Sudah terbit":"Draf";
+  const btn=document.createElement("button");btn.type="button";btn.textContent="Kompres sampul";btn.addEventListener("click",()=>process(issue,btn,status));
+  info.append(title,status);card.append(img,info,btn);list.append(card);
+ });
+}
+async function makeJpeg(blob){
+ const bitmap=await createImageBitmap(blob);
+ try{
+  let w=bitmap.width,h=bitmap.height;
+  const scale=Math.min(1,1600/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+  if(!ctx)throw new Error("Browser tidak mendukung kompresi gambar.");
+  for(let pass=0;pass<5;pass++){
+   canvas.width=w;canvas.height=h;ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(bitmap,0,0,w,h);
+   for(const q of [.86,.78,.70,.62,.54,.46]){
+    const out=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q));
+    if(!out)throw new Error("Gagal membuat JPG.");
+    if(out.size<=limit)return out;
+   }
+   w=Math.max(1,Math.round(w*.8));h=Math.max(1,Math.round(h*.8));
+  }
+  throw new Error("Ukuran gambar belum dapat diperkecil hingga 500 KB.");
+ }finally{bitmap.close();}
+}
+async function process(issue,button,status){
+ if(!confirm("Kompres ulang sampul "+issue.month+" "+issue.year+"? File sampul pada lokasi yang sama akan diganti. PDF dan data majalah tidak berubah."))return;
+ button.disabled=true;button.textContent="Memproses...";
+ try{
+  const response=await fetch(publicUrl(issue.cover_path),{cache:"no-store"});
+  if(!response.ok)throw new Error("Gagal mengambil sampul (HTTP "+response.status+").");
+  const original=await response.blob();
+  if(original.size<=limit && original.type==="image/jpeg"){
+   status.textContent="Sudah JPG dan ukurannya "+Math.round(original.size/1024)+" KB. Tidak perlu dikompres.";
+   button.textContent="Sudah ringan";return;
+  }
+  const compressed=await makeJpeg(original);
+  const {error}=await db.storage.from("magazine-covers").upload(issue.cover_path,compressed,{contentType:"image/jpeg",upsert:true,cacheControl:"3600"});
+  if(error)throw error;
+  status.textContent="Berhasil! Ukuran baru "+Math.round(compressed.size/1024)+" KB.";
+  button.textContent="Selesai";
+  const img=button.closest(".item").querySelector("img");img.src=publicUrl(issue.cover_path)+"?v="+Date.now();
+  say("Sampul "+issue.month+" "+issue.year+" berhasil dikompres menjadi "+Math.round(compressed.size/1024)+" KB.",true);
+ }catch(error){
+  button.disabled=false;button.textContent="Coba lagi";say("Gagal mengompres "+issue.month+" "+issue.year+": "+error.message,false);
+ }
+}
+document.getElementById("reload").addEventListener("click",load);
+checkAdmin().catch(e=>say("Terjadi kesalahan: "+e.message,false));
+})();
+</script>
+</body>
+</html>
