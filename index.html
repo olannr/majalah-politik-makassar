@@ -6,7 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#701D32">
   <meta name="description" content="Majalah Pemantauan Situasi Politik Makassar.">
+
   <title>Pemantauan Situasi Politik Makassar</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -61,6 +64,10 @@
       color: white;
       text-decoration: none;
       font-size: 13px;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
     }
 
     .hero {
@@ -143,6 +150,7 @@
       overflow: hidden;
       background: white;
       transition: transform .2s, box-shadow .2s;
+      min-width: 0;
     }
 
     .magazine-card:hover {
@@ -153,7 +161,7 @@
     .magazine-cover {
       width: 100%;
       aspect-ratio: 3 / 4;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       background: var(--light);
     }
@@ -179,22 +187,56 @@
       color: var(--muted);
       font-size: 12px;
       margin: 0 0 15px;
+      overflow-wrap: anywhere;
     }
 
-    .read-button {
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .read-button,
+    .share-button {
       display: block;
-      background: var(--maroon);
-      color: white;
+      width: 100%;
       text-align: center;
       text-decoration: none;
       padding: 10px;
       border-radius: 5px;
       font-size: 13px;
       font-weight: bold;
+      border: none;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+    }
+
+    .read-button {
+      background: var(--maroon);
+      color: white;
     }
 
     .read-button:hover {
       background: var(--dark);
+    }
+
+    .share-button {
+      background: #e6f1e9;
+      color: #176b2c;
+    }
+
+    .share-button:hover {
+      background: #d6eadd;
+    }
+
+    .catalog-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 25px 15px;
+      color: var(--muted);
+      background: var(--light);
+      border-radius: 8px;
+      font-size: 14px;
     }
 
     .about {
@@ -258,16 +300,27 @@
       .magazine-info h3 {
         font-size: 14px;
       }
+
+      .read-button,
+      .share-button {
+        font-size: 11px;
+        padding: 9px 5px;
+      }
     }
   </style>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
 </head>
 
 <body>
 
+  <!-- HEADER -->
   <header>
-    <div class="brand">PEMANTAUAN SITUASI POLITIK MAKASSAR</div>
-    <div class="tagline">Isu Politik Lokal Makassar Ada di Sini</div>
+    <div class="brand">
+      PEMANTAUAN SITUASI POLITIK MAKASSAR
+    </div>
+
+    <div class="tagline">
+      Isu Politik Lokal Makassar Ada di Sini
+    </div>
 
     <nav>
       <a href="#beranda">Beranda</a>
@@ -276,64 +329,58 @@
     </nav>
   </header>
 
+  <!-- HERO -->
   <section class="hero" id="beranda">
     <div class="hero-inner">
-      <div class="eyebrow">Portal Majalah Digital</div>
 
-      <h1>Membaca Dinamika Politik Kota Makassar</h1>
+      <div class="eyebrow">
+        Portal Majalah Digital
+      </div>
+
+      <h1>
+        Membaca Dinamika Politik Kota Makassar
+      </h1>
 
       <p>
         Dokumentasi, pemantauan, dan informasi mengenai perkembangan
         situasi politik lokal Kota Makassar dalam satu ruang digital.
       </p>
 
-      <a href="#arsip">Jelajahi Majalah &rarr;</a>
+      <a href="#arsip">
+        Jelajahi Majalah &rarr;
+      </a>
+
     </div>
   </section>
 
+  <!-- ARSIP MAJALAH -->
   <main id="arsip">
-    <div class="section-label">Publikasi dan Dokumentasi</div>
 
-    <h2 class="section-title">Arsip Majalah</h2>
+    <div class="section-label">
+      Publikasi dan Dokumentasi
+    </div>
+
+    <h2 class="section-title">
+      Arsip Majalah
+    </h2>
 
     <p class="section-desc">
       Telusuri berbagai edisi Majalah Pemantauan Situasi Politik Makassar.
     </p>
 
-    <div class="magazine-grid">
+    <div class="magazine-grid" id="daftar-majalah">
 
-      <article class="magazine-card">
-
-        <img
-          class="magazine-cover"
-          src="cover-februari-2026.jpg"
-          alt="Sampul Majalah Pemantauan Situasi Politik Makassar Edisi Februari 2026"
-        >
-
-        <div class="magazine-info">
-
-          <div class="magazine-date">Februari 2026</div>
-
-          <h3>Pemantauan Situasi Politik Makassar</h3>
-
-          <p>Edisi Februari 2026</p>
-
-          <a
-            class="read-button"
-            href="reader.html"
-            target="_blank"
-            rel="noopener"
-          >
-            Baca Majalah &rarr;
-          </a>
-
-        </div>
-      </article>
+      <div class="catalog-message">
+        Memuat arsip majalah...
+      </div>
 
     </div>
+
   </main>
 
+  <!-- TENTANG PORTAL -->
   <section class="about" id="tentang">
+
     <div class="about-inner">
 
       <h2>Tentang Portal</h2>
@@ -345,15 +392,256 @@
       </p>
 
     </div>
+
   </section>
 
+  <!-- FOOTER -->
   <footer>
-    <p><strong>PEMANTAUAN SITUASI POLITIK MAKASSAR</strong></p>
-    <p>Isu Politik Lokal Makassar Ada di Sini</p>
-    <p>&copy; 2026. Dokumentasi dan Publikasi Digital.</p>
-</footer>
 
-<script src="supabase-config.js"></script>
-<script src="supabase-client.js"></script>
+    <p>
+      <strong>PEMANTAUAN SITUASI POLITIK MAKASSAR</strong>
+    </p>
+
+    <p>
+      Isu Politik Lokal Makassar Ada di Sini
+    </p>
+
+    <p>
+      &copy; 2026. Dokumentasi dan Publikasi Digital.
+    </p>
+
+  </footer>
+
+  <!-- SUPABASE CONFIGURATION -->
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+
+  <!-- KATALOG DINAMIS -->
+  <script>
+  (function () {
+    "use strict";
+
+    const daftar = document.getElementById("daftar-majalah");
+
+    function buatElemen(tag, teks, className) {
+      const el = document.createElement(tag);
+
+      if (teks !== undefined) {
+        el.textContent = teks;
+      }
+
+      if (className) {
+        el.className = className;
+      }
+
+      return el;
+    }
+
+    function tampilkanPesan(teks) {
+      daftar.replaceChildren();
+
+      daftar.appendChild(
+        buatElemen("div", teks, "catalog-message")
+      );
+    }
+
+    function buatKartu(majalah, supabase) {
+
+      const kartu = buatElemen(
+        "article",
+        undefined,
+        "magazine-card"
+      );
+
+      /* SAMPUL */
+      if (majalah.cover_path) {
+
+        const gambar = document.createElement("img");
+
+        gambar.className = "magazine-cover";
+
+        gambar.src = supabase.storage
+          .from("magazine-covers")
+          .getPublicUrl(majalah.cover_path)
+          .data.publicUrl;
+
+        gambar.alt = "Sampul " + majalah.title;
+
+        gambar.loading = "lazy";
+
+        kartu.appendChild(gambar);
+
+      }
+
+      /* INFORMASI MAJALAH */
+      const info = buatElemen(
+        "div",
+        undefined,
+        "magazine-info"
+      );
+
+      info.appendChild(
+        buatElemen(
+          "div",
+          majalah.month + " " + majalah.year,
+          "magazine-date"
+        )
+      );
+
+      info.appendChild(
+        buatElemen("h3", majalah.title)
+      );
+
+      info.appendChild(
+        buatElemen(
+          "p",
+          majalah.description || "Edisi " +
+          majalah.month + " " + majalah.year
+        )
+      );
+
+      /* TOMBOL BACA DAN BAGIKAN */
+      const actions = buatElemen(
+        "div",
+        undefined,
+        "card-actions"
+      );
+
+      const pdfUrl = supabase.storage
+        .from("magazine-pdf")
+        .getPublicUrl(majalah.pdf_path)
+        .data.publicUrl;
+
+      const tombolBaca = buatElemen(
+        "a",
+        "Baca Majalah →",
+        "read-button"
+      );
+
+      tombolBaca.href = pdfUrl;
+      tombolBaca.target = "_blank";
+      tombolBaca.rel = "noopener noreferrer";
+
+      actions.appendChild(tombolBaca);
+
+      const tombolBagikan = buatElemen(
+        "button",
+        "↗ Bagikan Majalah",
+        "share-button"
+      );
+
+      tombolBagikan.type = "button";
+
+      tombolBagikan.addEventListener("click", async function () {
+
+        const dataBagikan = {
+          title: majalah.title,
+          text:
+            "Baca " + majalah.title +
+            " - Majalah Pemantauan Situasi Politik Makassar.",
+          url: pdfUrl
+        };
+
+        if (navigator.share) {
+
+          try {
+            await navigator.share(dataBagikan);
+          } catch (error) {
+            if (error.name !== "AbortError") {
+              salinTautan(pdfUrl);
+            }
+          }
+
+        } else {
+
+          salinTautan(pdfUrl);
+
+        }
+
+      });
+
+      actions.appendChild(tombolBagikan);
+
+      info.appendChild(actions);
+      kartu.appendChild(info);
+
+      return kartu;
+    }
+
+    async function salinTautan(url) {
+
+      try {
+
+        await navigator.clipboard.writeText(url);
+
+        alert("Tautan majalah berhasil disalin. Silakan bagikan.");
+
+      } catch (error) {
+
+        window.prompt(
+          "Salin tautan majalah berikut:",
+          url
+        );
+
+      }
+
+    }
+
+    async function muatMajalah() {
+
+      try {
+
+        const supabase = window.magazineSupabase;
+
+        if (!supabase) {
+          throw new Error("Koneksi database belum tersedia.");
+        }
+
+        const { data, error } = await supabase
+          .from("magazines")
+          .select(
+            "id, title, month, year, description, pdf_path, cover_path, published_at"
+          )
+          .eq("status", "published")
+          .order("published_at", { ascending: false });
+
+        if (error) throw error;
+
+        daftar.replaceChildren();
+
+        if (!data || data.length === 0) {
+
+          tampilkanPesan(
+            "Belum ada majalah yang diterbitkan."
+          );
+
+          return;
+        }
+
+        data.forEach(function (majalah) {
+
+          daftar.appendChild(
+            buatKartu(majalah, supabase)
+          );
+
+        });
+
+      } catch (error) {
+
+        console.error("Gagal memuat majalah:", error);
+
+        tampilkanPesan(
+          "Arsip majalah belum dapat dimuat. Silakan muat ulang halaman."
+        );
+
+      }
+
+    }
+
+    muatMajalah();
+
+  })();
+  </script>
+
 </body>
 </html>
