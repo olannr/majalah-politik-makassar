@@ -192,6 +192,32 @@
     .btn-share { background: #e6f1e9; color: #176b2c; }
     .btn-delete { background: #fce6e6; color: #a32222; }
 
+    .edit-modal {
+      display:none; position:fixed; inset:0; z-index:100000;
+      background:rgba(20,10,14,.65); padding:16px; overflow-y:auto;
+      align-items:center; justify-content:center;
+    }
+    .edit-modal.open { display:flex; }
+    .edit-panel {
+      width:100%; max-width:620px; background:#fff; border-radius:14px;
+      padding:20px; max-height:94vh; overflow-y:auto;
+    }
+    .edit-panel h2 { color:#701d32; margin:0 0 16px; font-size:21px; }
+    .edit-field { margin:0 0 14px; }
+    .edit-field label { display:block; font-size:13px; font-weight:bold; margin-bottom:6px; }
+    .edit-field input, .edit-field select, .edit-field textarea {
+      width:100%; padding:11px; border:1px solid #d8d2d5; border-radius:8px;
+      font:14px Arial,sans-serif; background:#fff;
+    }
+    .edit-field textarea { min-height:100px; resize:vertical; }
+    .edit-hint { color:#777; font-size:12px; line-height:1.5; margin-top:5px; }
+    .edit-preview { width:100px; max-height:140px; object-fit:contain; background:#f4f1f2; border-radius:6px; }
+    .edit-actions { display:flex; gap:9px; justify-content:flex-end; flex-wrap:wrap; margin-top:18px; }
+    .edit-actions button { padding:11px 15px; border:0; border-radius:8px; font-weight:bold; }
+    .edit-cancel { background:#eee9eb; color:#701d32; }
+    .edit-save { background:#701d32; color:#fff; }
+    body.modal-open { overflow:hidden; }
+
     .message {
       display: none;
       padding: 13px;
@@ -245,6 +271,48 @@
   </p>
 
   <div id="pesan" class="message"></div>
+
+  <div id="editModal" class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <form id="editForm" class="edit-panel">
+      <h2 id="editTitle">Edit Majalah</h2>
+      <div class="edit-field">
+        <label for="editJudul">Judul Majalah</label>
+        <input id="editJudul" type="text" required maxlength="200">
+      </div>
+      <div class="edit-field">
+        <label for="editBulan">Bulan</label>
+        <select id="editBulan" required>
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+      </div>
+      <div class="edit-field">
+        <label for="editTahun">Tahun</label>
+        <input id="editTahun" type="number" min="2000" max="2100" required>
+      </div>
+      <div class="edit-field">
+        <label for="editDeskripsi">Deskripsi</label>
+        <textarea id="editDeskripsi" maxlength="2000"></textarea>
+      </div>
+      <div class="edit-field">
+        <label for="editSampul">Ganti Sampul (opsional)</label>
+        <img id="editPreview" class="edit-preview" alt="Sampul saat ini" style="display:none">
+        <input id="editSampul" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="edit-hint">Sampul baru otomatis dikompres menjadi JPG maksimal 500 KB.</div>
+      </div>
+      <div class="edit-field">
+        <label for="editPDF">Ganti File PDF (opsional)</label>
+        <input id="editPDF" type="file" accept="application/pdf,.pdf">
+        <div class="edit-hint">PDF maksimal 50 MB. Jika tidak memilih file, PDF lama tetap digunakan.</div>
+      </div>
+      <div class="edit-actions">
+        <button id="editCancel" class="edit-cancel" type="button">Batal</button>
+        <button id="editSave" class="edit-save" type="submit">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
 
   <div class="toolbar">
     <button class="filter active" data-filter="all">Semua Majalah</button>
@@ -432,7 +500,7 @@
       const aksi = elemen("div", undefined, "actions");
 
       aksi.appendChild(
-        buatTombol("✎ EDIT", "btn-light", () => editMajalah(majalah))
+        buatTombol("✎ EDIT", "btn-light", () => bukaEditMajalah(majalah))
       );
 
       if (majalah.status === "draft") {
@@ -468,53 +536,187 @@
     });
   }
 
-  async function editMajalah(majalah) {
-    const judul = prompt("Ubah judul majalah:", majalah.title);
-    if (judul === null) return;
+  let majalahSedangDiedit = null;
 
-    if (!judul.trim()) {
-      tampilkanPesan("Judul tidak boleh kosong.", false);
-      return;
+  function bukaEditMajalah(majalah) {
+    majalahSedangDiedit = majalah;
+    document.getElementById("editJudul").value = majalah.title || "";
+    document.getElementById("editBulan").value = majalah.month || "Januari";
+    document.getElementById("editTahun").value = majalah.year || new Date().getFullYear();
+    document.getElementById("editDeskripsi").value = majalah.description || "";
+    document.getElementById("editSampul").value = "";
+    document.getElementById("editPDF").value = "";
+
+    const preview = document.getElementById("editPreview");
+    if (majalah.cover_path) {
+      preview.src = supabase.storage.from("magazine-covers").getPublicUrl(majalah.cover_path).data.publicUrl;
+      preview.style.display = "block";
+    } else {
+      preview.removeAttribute("src");
+      preview.style.display = "none";
     }
 
-    const bulan = prompt("Ubah bulan majalah:", majalah.month);
-    if (bulan === null) return;
-
-    const tahunInput = prompt("Ubah tahun majalah:", majalah.year);
-    if (tahunInput === null) return;
-
-    const tahun = Number(tahunInput);
-
-    if (!Number.isInteger(tahun) || tahun < 2000 || tahun > 2100) {
-      tampilkanPesan("Tahun tidak valid.", false);
-      return;
-    }
-
-    const deskripsi = prompt(
-      "Ubah deskripsi majalah:",
-      majalah.description || ""
-    );
-
-    if (deskripsi === null) return;
-
-    const { error } = await supabase
-      .from("magazines")
-      .update({
-        title: judul.trim(),
-        month: bulan.trim(),
-        year: tahun,
-        description: deskripsi.trim() || null
-      })
-      .eq("id", majalah.id);
-
-    if (error) {
-      tampilkanPesan("Gagal mengedit: " + error.message, false);
-      return;
-    }
-
-    tampilkanPesan("Informasi majalah berhasil diperbarui.", true);
-    await muatMajalah();
+    document.getElementById("editModal").classList.add("open");
+    document.body.classList.add("modal-open");
   }
+
+  function tutupEditMajalah() {
+    document.getElementById("editModal").classList.remove("open");
+    document.body.classList.remove("modal-open");
+    majalahSedangDiedit = null;
+  }
+
+  async function kompresSampulEdit(file, batasByte = 500 * 1024) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      let lebar = bitmap.width;
+      let tinggi = bitmap.height;
+      const skala = Math.min(1, 1600 / Math.max(lebar, tinggi));
+      lebar = Math.max(1, Math.round(lebar * skala));
+      tinggi = Math.max(1, Math.round(tinggi * skala));
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) throw new Error("Browser tidak mendukung kompresi gambar.");
+
+      for (let putaran = 0; putaran < 5; putaran++) {
+        canvas.width = lebar;
+        canvas.height = tinggi;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, lebar, tinggi);
+        ctx.drawImage(bitmap, 0, 0, lebar, tinggi);
+
+        for (const kualitas of [0.86, 0.78, 0.70, 0.62, 0.54, 0.46]) {
+          const hasil = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", kualitas));
+          if (!hasil) throw new Error("Gagal membuat gambar hasil kompresi.");
+          if (hasil.size <= batasByte) return hasil;
+        }
+        lebar = Math.max(1, Math.round(lebar * 0.8));
+        tinggi = Math.max(1, Math.round(tinggi * 0.8));
+      }
+      throw new Error("Sampul belum dapat diperkecil hingga 500 KB.");
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  function namaFileAman(nama) {
+    return nama.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100) || "file";
+  }
+
+  document.getElementById("editCancel").addEventListener("click", tutupEditMajalah);
+  document.getElementById("editModal").addEventListener("click", event => {
+    if (event.target.id === "editModal") tutupEditMajalah();
+  });
+
+  document.getElementById("editForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!majalahSedangDiedit) return;
+
+    const majalah = majalahSedangDiedit;
+    const judul = document.getElementById("editJudul").value.trim();
+    const bulan = document.getElementById("editBulan").value;
+    const tahun = Number(document.getElementById("editTahun").value);
+    const deskripsi = document.getElementById("editDeskripsi").value.trim();
+    const fileSampul = document.getElementById("editSampul").files[0];
+    const filePDF = document.getElementById("editPDF").files[0];
+    const tombol = document.getElementById("editSave");
+
+    if (!judul) {
+      tampilkanPesan("Judul majalah tidak boleh kosong.", false);
+      return;
+    }
+    if (!Number.isInteger(tahun) || tahun < 2000 || tahun > 2100) {
+      tampilkanPesan("Tahun harus antara 2000 dan 2100.", false);
+      return;
+    }
+    if (filePDF && filePDF.size > 50 * 1024 * 1024) {
+      tampilkanPesan("Ukuran PDF melebihi batas 50 MB.", false);
+      return;
+    }
+    if (filePDF && filePDF.type !== "application/pdf" &&
+        !filePDF.name.toLowerCase().endsWith(".pdf")) {
+      tampilkanPesan("File pengganti harus berformat PDF.", false);
+      return;
+    }
+    if (fileSampul && !["image/jpeg", "image/png", "image/webp"].includes(fileSampul.type)) {
+      tampilkanPesan("Sampul harus berformat JPG, PNG, atau WEBP.", false);
+      return;
+    }
+    if (fileSampul && fileSampul.size > 5 * 1024 * 1024) {
+      tampilkanPesan("Ukuran gambar sampul maksimal 5 MB sebelum dikompres.", false);
+      return;
+    }
+
+    tombol.disabled = true;
+    tombol.textContent = "Menyimpan...";
+    let pdfBaru = null;
+    let sampulBaru = null;
+
+    try {
+      const { data: sesi, error: sesiError } = await supabase.auth.getSession();
+      if (sesiError || !sesi.session) throw new Error("Sesi admin berakhir. Silakan login kembali.");
+      const folder = sesi.session.user.id;
+      const penanda = Date.now();
+
+      if (filePDF) {
+        pdfBaru = folder + "/" + penanda + "-" + namaFileAman(filePDF.name);
+        const { error } = await supabase.storage.from("magazine-pdf").upload(pdfBaru, filePDF, {
+          contentType: "application/pdf", upsert: false
+        });
+        if (error) throw error;
+      }
+
+      if (fileSampul) {
+        tombol.textContent = "Mengompres sampul...";
+        const hasilSampul = await kompresSampulEdit(fileSampul);
+        sampulBaru = folder + "/" + (penanda + 1) + "-" +
+          namaFileAman(fileSampul.name.replace(/\.[^.]+$/, "")) + ".jpg";
+        const { error } = await supabase.storage.from("magazine-covers").upload(sampulBaru, hasilSampul, {
+          contentType: "image/jpeg", upsert: false
+        });
+        if (error) throw error;
+      }
+
+      tombol.textContent = "Memperbarui data...";
+      const perubahan = {
+        title: judul,
+        month: bulan,
+        year: tahun,
+        description: deskripsi || null
+      };
+      if (pdfBaru) perubahan.pdf_path = pdfBaru;
+      if (fileSampul) perubahan.cover_path = sampulBaru;
+
+      const { error: updateError } = await supabase
+        .from("magazines")
+        .update(perubahan)
+        .eq("id", majalah.id);
+      if (updateError) throw updateError;
+
+      const fileLamaPDF = majalah.pdf_path;
+      const fileLamaSampul = majalah.cover_path;
+
+      tutupEditMajalah();
+      tampilkanPesan("Perubahan majalah berhasil disimpan.", true);
+      await muatMajalah();
+
+      if (pdfBaru && fileLamaPDF) {
+        const { error } = await supabase.storage.from("magazine-pdf").remove([fileLamaPDF]);
+        if (error) tampilkanPesan("Data berhasil diperbarui, tetapi PDF lama belum terhapus: " + error.message, false);
+      }
+      if (fileSampul && fileLamaSampul) {
+        const { error } = await supabase.storage.from("magazine-covers").remove([fileLamaSampul]);
+        if (error) tampilkanPesan("Data berhasil diperbarui, tetapi sampul lama belum terhapus: " + error.message, false);
+      }
+    } catch (error) {
+      if (pdfBaru) await supabase.storage.from("magazine-pdf").remove([pdfBaru]);
+      if (sampulBaru) await supabase.storage.from("magazine-covers").remove([sampulBaru]);
+      tampilkanPesan("Gagal menyimpan perubahan: " + error.message, false);
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = "Simpan Perubahan";
+    }
+  });
 
   async function ubahStatus(majalah, statusBaru) {
     const tindakan = statusBaru === "published"
