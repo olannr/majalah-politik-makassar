@@ -4,10 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
 <title>Pemantauan Situasi Politik Makassar</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -23,9 +26,21 @@ header {
   padding: 17px 12px;
 }
 
-header h2 { margin: 0; font-size: 18px; }
-header p { margin: 7px 0; font-size: 13px; }
-header a { color: white; font-size: 13px; text-decoration: none; }
+header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+header p {
+  margin: 7px 0;
+  font-size: 13px;
+}
+
+header a {
+  color: white;
+  font-size: 13px;
+  text-decoration: none;
+}
 
 main {
   max-width: 1100px;
@@ -34,8 +49,16 @@ main {
   text-align: center;
 }
 
-h1 { font-size: 22px; margin: 5px 0; }
-.subtitle { color: #777; font-size: 13px; margin: 8px 0 14px; }
+h1 {
+  font-size: 22px;
+  margin: 5px 0;
+}
+
+.subtitle {
+  color: #777;
+  font-size: 13px;
+  margin: 8px 0 14px;
+}
 
 #status {
   color: #701D32;
@@ -44,7 +67,10 @@ h1 { font-size: 22px; margin: 5px 0; }
   min-height: 18px;
 }
 
-#reader-shell { position: relative; width: 100%; }
+#reader-shell {
+  position: relative;
+  width: 100%;
+}
 
 #book-area {
   width: 100%;
@@ -67,18 +93,28 @@ h1 { font-size: 22px; margin: 5px 0; }
   scrollbar-width: none;
 }
 
-#zoom-scroll::-webkit-scrollbar { display: none; }
+#zoom-scroll::-webkit-scrollbar {
+  display: none;
+}
 
-#zoom-stage { position: relative; display: block; }
+#zoom-stage {
+  position: relative;
+  display: block;
+}
 
 #book-holder {
   position: absolute;
   transform-origin: top left;
 }
 
-#book { position: relative; }
+#book {
+  position: relative;
+}
 
-.page { background: white; overflow: hidden; }
+.page {
+  background: white;
+  overflow: hidden;
+}
 
 .page-content {
   width: 100%;
@@ -106,6 +142,8 @@ h1 { font-size: 22px; margin: 5px 0; }
   background: white;
 }
 
+/* TOMBOL NAVIGASI */
+
 .controls {
   display: flex;
   justify-content: center;
@@ -126,16 +164,25 @@ button {
   touch-action: manipulation;
 }
 
-button:disabled { opacity: .35; }
+button:disabled {
+  opacity: .35;
+}
 
 button.active {
   background: #3d101e;
   outline: 2px solid #b77b8a;
 }
 
-#page-number { min-width: 110px; font-size: 13px; }
+#page-number {
+  min-width: 110px;
+  font-size: 13px;
+}
 
-#fullscreen-tools { display: none; }
+/* PERANGKAT LAYAR PENUH */
+
+#fullscreen-tools {
+  display: none;
+}
 
 #reader-shell:fullscreen {
   width: 100%;
@@ -185,25 +232,20 @@ button.active {
   font-size: 13px;
 }
 
-#book-area.pan-mode { cursor: grab; }
-#book-area.pan-mode.dragging { cursor: grabbing; }
-#book-area.pan-mode .page { pointer-events: none; }
+/* MODE GESER */
 
-.reading-tips {
-  text-align: left;
-  margin: 13px 2px;
-  padding: 11px 13px;
-  background: #f7f3f1;
-  border-left: 3px solid #b77b8a;
-  border-radius: 4px;
-  color: #74696b;
-  font-size: 11px;
-  line-height: 1.7;
+#book-area.pan-mode {
+  cursor: grab;
 }
 
-.reading-tips strong { color: #701D32; }
+#book-area.pan-mode.dragging {
+  cursor: grabbing;
+}
 
-  
+#book-area.pan-mode .page {
+  pointer-events: none;
+}
+
 /* INDIKATOR PROGRES MEMBACA */
 
 #reading-progress {
@@ -245,6 +287,8 @@ button.active {
   transition: width 0.35s ease;
 }
 
+/* PROGRES DALAM LAYAR PENUH */
+
 #reader-shell:fullscreen #reading-progress {
   background: #3d101e;
   border-top: 1px solid #70404d;
@@ -265,11 +309,35 @@ button.active {
 #reader-shell:fullscreen #progress-bar {
   background: #e8b8c5;
 }
-  
+
+/* PETUNJUK MEMBACA */
+
+.reading-tips {
+  text-align: left;
+  margin: 13px 2px;
+  padding: 11px 13px;
+  background: #f7f3f1;
+  border-left: 3px solid #b77b8a;
+  border-radius: 4px;
+  color: #74696b;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.reading-tips strong {
+  color: #701D32;
+}
+
+/* TAMPILAN PONSEL */
 
 @media (max-width: 600px) {
-  main { padding: 14px 7px 25px; }
-  h1 { font-size: 20px; }
+  main {
+    padding: 14px 7px 25px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
 
   #book-area {
     height: 62vh;
@@ -283,9 +351,13 @@ button.active {
 }
 </style>
 
+<!-- PUSTAKA PEMBACA -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
 <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
-<script defer src="reader.js?v=1"></script>
+
+<script defer src="reader.js?v=2"></script>
+
 </head>
 
 <body>
@@ -304,67 +376,132 @@ button.active {
     Majalah Pemantauan Situasi Politik Makassar
   </div>
 
-  <div id="status">Mempersiapkan majalah...</div>
+  <div id="status">
+    Mempersiapkan majalah...
+  </div>
+
+  <!-- AREA PEMBACA MAJALAH -->
 
   <div id="reader-shell">
 
     <div id="book-area">
+
       <div id="zoom-scroll">
+
         <div id="zoom-stage">
+
           <div id="book-holder">
             <div id="book"></div>
           </div>
+
         </div>
+
       </div>
+
     </div>
 
+    <!-- TOMBOL LAYAR PENUH -->
 
     <div id="fullscreen-tools">
+
       <button id="fs-prev">❮</button>
+
       <button id="fs-pan">Mode Geser</button>
+
       <button id="zoom-out">−</button>
+
       <span id="zoom-level">100%</span>
+
       <button id="zoom-in">+</button>
+
       <button id="zoom-reset">Reset</button>
+
       <button id="fs-next">❯</button>
 
       <button id="exit-fullscreen">Keluar ✕</button>
+
     </div>
 
     <!-- INDIKATOR PROGRES MEMBACA -->
+
     <div id="reading-progress">
+
       <div id="progress-info">
-        <span id="progress-position">Sampul majalah</span>
-        <span id="progress-percent">0%</span>
+
+        <span id="progress-position">
+          Sampul majalah
+        </span>
+
+        <span id="progress-percent">
+          0%
+        </span>
+
       </div>
 
       <div id="progress-track">
+
         <div id="progress-bar"></div>
+
       </div>
+
     </div>
 
   </div>
 
-  <div class="controls">
-    <button id="prev">← Sebelumnya</button>
-    <span id="page-number">Sampul</span>
-    <button id="next">Berikutnya →</button>
-  </div>
+  <!-- NAVIGASI HALAMAN -->
 
   <div class="controls">
-    <button id="pan-toggle">Mode Geser: Mati</button>
-    <button id="sound">Suara: Aktif</button>
-    <button id="fullscreen">Layar Penuh</button>
+
+    <button id="prev">← Sebelumnya</button>
+
+    <span id="page-number">Sampul</span>
+
+    <button id="next">Berikutnya →</button>
+
   </div>
+
+  <!-- PENGATURAN PEMBACA -->
+
+  <div class="controls">
+
+    <button id="pan-toggle">
+      Mode Geser: Mati
+    </button>
+
+    <button id="sound">
+      Suara: Aktif
+    </button>
+
+    <button id="fullscreen">
+      Layar Penuh
+    </button>
+
+  </div>
+
+  <!-- PETUNJUK MEMBACA -->
 
   <div class="reading-tips">
+
     <strong>Petunjuk membaca majalah</strong><br>
-    • <strong>Membalik halaman:</strong> geser atau tarik sudut halaman ke kiri atau kanan.<br>
-    • <strong>Memperbesar:</strong> gunakan tombol + atau cubit layar dengan dua jari saat layar penuh.<br>
-    • <strong>Memperkecil:</strong> gunakan tombol − atau rapatkan dua jari.<br>
-    • <strong>Menggeser halaman:</strong> aktifkan Mode Geser, kemudian tarik halaman dengan satu jari.<br>
-    • <strong>Reset:</strong> tekan Reset untuk kembali ke ukuran dan posisi awal.<br>
-    • <strong>Navigasi:</strong> gunakan tombol panah untuk berpindah halaman.
+
+    • <strong>Membalik halaman:</strong>
+    geser atau tarik sudut halaman ke kiri atau kanan.<br>
+
+    • <strong>Memperbesar:</strong>
+    gunakan tombol + atau cubit layar dengan dua jari saat layar penuh.<br>
+
+    • <strong>Memperkecil:</strong>
+    gunakan tombol − atau rapatkan dua jari.<br>
+
+    • <strong>Menggeser halaman:</strong>
+    aktifkan Mode Geser, kemudian tarik halaman dengan satu jari.<br>
+
+    • <strong>Reset:</strong>
+    tekan Reset untuk kembali ke ukuran dan posisi awal.<br>
+
+    • <strong>Navigasi:</strong>
+    gunakan tombol panah untuk berpindah halaman.
+
   </div>
 
 </main>
