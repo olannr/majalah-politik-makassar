@@ -551,7 +551,7 @@
         pesan("Sedang mengompres gambar sampul agar ringan untuk katalog dan pratinjau WhatsApp...", true);
         const sampulKompres = await kompresSampul(fileSampul);
         const namaSampul = Date.now() + "-" +
-          namaAman(fileSampul.name.replace(/\\.[^.]+$/, "")) + ".jpg";
+          namaAman(fileSampul.name.replace(/\.[^.]+$/, "")) + ".jpg";
         coverPath = folder + "/" + namaSampul;
 
         const { error: coverError } = await supabase.storage
