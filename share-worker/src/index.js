@@ -60,7 +60,10 @@ async function getMagazine(slug) {
 });
 
   if (!response.ok) {
-    throw new Error("Database error: " + response.status);
+  const errorText = await response.text();
+  throw new Error(
+    "Database error " + response.status + ": " + errorText
+  );
   }
 
   const rows = await response.json();
