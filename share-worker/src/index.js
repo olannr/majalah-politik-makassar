@@ -198,7 +198,7 @@ export default {
       );
     }
 
-    const path = url.pathname.replace(/^\\/+|\\/+$/g, "");
+    const path = url.pathname.replace(/^\/+|\/+$/g, "");
 
     // Proxy public cover images through the Worker for WhatsApp previews.
     if (path.startsWith("cover/")) {
