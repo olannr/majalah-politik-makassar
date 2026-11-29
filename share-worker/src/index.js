@@ -1,3 +1,4 @@
+// Build pertama melalui Cloudflare Git Integration
 const SUPABASE_URL = "https://aghckttcvfxhkpkbqcfk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0NhCzPSShbND5Qy2QYj7A_Fc-Ew3ye";
 const SITE_URL = "https://olannr.github.io/majalah-politik-makassar/";
