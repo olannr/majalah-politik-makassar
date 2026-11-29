@@ -518,7 +518,10 @@
         "read-button"
       );
 
-      tombolBaca.href = pdfUrl;
+      const readerUrl =
+        "reader.html?id=" + encodeURIComponent(majalah.id);
+
+      tombolBaca.href = readerUrl;
       tombolBaca.target = "_blank";
       tombolBaca.rel = "noopener noreferrer";
 
@@ -539,7 +542,7 @@
           text:
             "Baca " + majalah.title +
             " - Majalah Pemantauan Situasi Politik Makassar.",
-          url: pdfUrl
+          url: new URL(readerUrl, window.location.href).href
         };
 
         if (navigator.share) {
@@ -548,13 +551,13 @@
             await navigator.share(dataBagikan);
           } catch (error) {
             if (error.name !== "AbortError") {
-              salinTautan(pdfUrl);
+              salinTautan(new URL(readerUrl, window.location.href).href);
             }
           }
 
         } else {
 
-          salinTautan(pdfUrl);
+          salinTautan(new URL(readerUrl, window.location.href).href);
 
         }
 
