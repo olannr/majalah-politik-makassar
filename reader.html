@@ -203,6 +203,70 @@ button.active {
 
 .reading-tips strong { color: #701D32; }
 
+  
+/* INDIKATOR PROGRES MEMBACA */
+
+#reading-progress {
+  width: 100%;
+  padding: 10px 14px;
+  background: #f7f3f1;
+  border-top: 1px solid #e5d9dc;
+  text-align: left;
+}
+
+#progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: #74696b;
+}
+
+#progress-percent {
+  color: #701D32;
+  font-weight: bold;
+}
+
+#progress-track {
+  width: 100%;
+  height: 7px;
+  background: #e5d9dc;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #701D32;
+  border-radius: 20px;
+  transition: width 0.35s ease;
+}
+
+#reader-shell:fullscreen #reading-progress {
+  background: #3d101e;
+  border-top: 1px solid #70404d;
+}
+
+#reader-shell:fullscreen #progress-info {
+  color: #f0dfe4;
+}
+
+#reader-shell:fullscreen #progress-percent {
+  color: white;
+}
+
+#reader-shell:fullscreen #progress-track {
+  background: #75515b;
+}
+
+#reader-shell:fullscreen #progress-bar {
+  background: #e8b8c5;
+}
+  
+
 @media (max-width: 600px) {
   main { padding: 14px 7px 25px; }
   h1 { font-size: 20px; }
