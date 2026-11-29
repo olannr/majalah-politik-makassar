@@ -882,6 +882,46 @@ async function startReader() {
 
     document.title = majalah.title + " | Pemantauan Situasi Politik Makassar";
 
+    const shareSlug =
+      String(majalah.month).trim().toLowerCase() + "-" + majalah.year;
+    const shareUrl =
+      "https://majalah-politik-makassar.olanakuntpp.workers.dev/" +
+      encodeURIComponent(shareSlug);
+    const shareButton = document.getElementById("share-magazine");
+
+    if (shareButton) {
+      shareButton.onclick = async () => {
+        const shareData = {
+          title: majalah.title,
+          text: "Baca " + majalah.title +
+            " - Majalah Pemantauan Situasi Politik Makassar.",
+          url: shareUrl
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+          } catch (shareError) {
+            if (shareError.name !== "AbortError") {
+              try {
+                await navigator.clipboard.writeText(shareUrl);
+                alert("Tautan berbagi berhasil disalin.");
+              } catch (clipboardError) {
+                window.prompt("Salin tautan majalah berikut:", shareUrl);
+              }
+            }
+          }
+        } else {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            alert("Tautan berbagi berhasil disalin.");
+          } catch (clipboardError) {
+            window.prompt("Salin tautan majalah berikut:", shareUrl);
+          }
+        }
+      };
+    }
+
     STORAGE_KEY =
       "majalah-politik-makassar:last-page:" + majalah.id;
 
