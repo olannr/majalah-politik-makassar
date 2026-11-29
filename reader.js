@@ -716,14 +716,23 @@ async function startReader() {
       throw new Error("PDF tidak memiliki halaman.");
     }
 
-    statusText.textContent = "Menyiapkan sampul majalah...";
+statusText.textContent = "Memeriksa posisi membaca terakhir...";
 
-    currentIndex = 0;
+// AMBIL POSISI TERAKHIR
+const savedIndex = getSavedReadingPosition();
 
-    await buildReader(0);
+currentIndex = savedIndex;
 
-    statusText.textContent = "Majalah siap dibaca.";
+// BUKA MAJALAH DARI HALAMAN TERAKHIR
+await buildReader(savedIndex);
 
+if (savedIndex > 0) {
+  statusText.textContent =
+    "Melanjutkan bacaan dari halaman " +
+    (savedIndex + 1) + ".";
+} else {
+  statusText.textContent = "Majalah siap dibaca.";
+}
   } catch (error) {
     console.error(error);
 
