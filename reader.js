@@ -236,8 +236,11 @@ async function buildReader(startIndex = 0) {
     bookElement.querySelectorAll(".page")
   );
 
-  pageFlip.on("flip", async event => {
+pageFlip.on("flip", async event => {
     currentIndex = event.data;
+
+    // SIMPAN POSISI MEMBACA
+    saveReadingPosition();
 
     // PERBARUI NOMOR DAN PROGRES
     updatePageNumber();
