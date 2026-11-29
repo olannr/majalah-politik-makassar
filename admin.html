@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Admin | E-Majalah Politik Makassar</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f1f2;
+      color: #30282b;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 35px 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .brand-icon {
+      width: 65px;
+      height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      background: #701d32;
+      color: white;
+      border-radius: 14px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      color: #701d32;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 13px;
+      color: #777;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #701d32;
+      box-shadow: 0 0 0 3px rgba(112,29,50,0.08);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #701d32;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #pesan {
+      display: none;
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .kembali {
+      display: block;
+      margin-top: 24px;
+      text-align: center;
+      color: #701d32;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-container">
+
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <h1>E-MAJALAH POLITIK</h1>
+      <p>MAKASSAR<br>Panel Administrator</p>
+    </div>
+
+    <form id="form-login">
+
+      <div class="form-group">
+        <label for="email">Email Administrator</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Masukkan email"
+          required
+          autocomplete="username"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Masukkan password"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="submit" id="tombol-login">
+        LOGIN ADMIN
+      </button>
+
+      <div id="pesan"></div>
+
+    </form>
+
+    <a class="kembali" href="index.html">
+      ← Kembali ke halaman utama
+    </a>
+
+    <div class="footer">
+      © 2026 E-Majalah Politik Makassar
+    </div>
+
+  </div>
+
+  <script>
+    const formLogin = document.getElementById("form-login");
+    const tombolLogin = document.getElementById("tombol-login");
+    const pesan = document.getElementById("pesan");
+
+    function tampilkanPesan(teks, berhasil) {
+      pesan.style.display = "block";
+      pesan.textContent = teks;
+      pesan.style.background = berhasil ? "#e1f5e5" : "#ffe5e5";
+      pesan.style.color = berhasil ? "#176b2c" : "#a32222";
+    }
+
+    formLogin.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      tombolLogin.disabled = true;
+      tombolLogin.textContent = "MEMERIKSA AKUN...";
+
+      pesan.style.display = "none";
+
+      try {
+        if (!window.magazineSupabase) {
+          throw new Error("Koneksi Supabase belum tersedia.");
+        }
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const { data, error } =
+          await window.magazineSupabase.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+        if (error) throw error;
+
+        const user = data.user;
+
+        const { data: profil, error: profilError } =
+          await window.magazineSupabase
+            .from("profiles")
+            .select("full_name, role")
+            .eq("id", user.id)
+            .single();
+
+        if (profilError || !profil) {
+          await window.magazineSupabase.auth.signOut();
+          throw new Error("Profil administrator tidak ditemukan.");
+        }
+
+        if (!["admin", "super_admin"].includes(profil.role)) {
+          await window.magazineSupabase.auth.signOut();
+          throw new Error("Akun ini tidak memiliki hak akses administrator.");
+        }
+
+        tampilkanPesan(
+          "Login berhasil. Selamat datang, " + profil.full_name +
+          ". Tahap berikutnya adalah membuka dashboard administrator.",
+          true
+        );
+
+        tombolLogin.textContent = "LOGIN BERHASIL";
+
+      } catch (error) {
+        tampilkanPesan(error.message, false);
+        tombolLogin.disabled = false;
+        tombolLogin.textContent = "LOGIN ADMIN";
+      }
+    });
+  </script>
+
+</body>
+</html>
