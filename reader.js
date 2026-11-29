@@ -32,8 +32,6 @@ let pageCache = new Map();
 let rendering = new Map();
 
 let flipReady = false;
-let rebuilding = false;
-let resizeTimer = null;
 
 /* UKURAN HALAMAN */
 
@@ -206,8 +204,12 @@ async function buildReader(startIndex = 0) {
 
   pageFlip.on("flip", async event => {
     currentIndex = event.data;
+
+    // PERBARUI NOMOR DAN PROGRES
     updatePageNumber();
+
     await loadNearbyPages(currentIndex + 1);
+
     playPaperSound();
   });
 
@@ -216,6 +218,7 @@ async function buildReader(startIndex = 0) {
   await new Promise(resolve => setTimeout(resolve, 250));
 
   flipReady = true;
+
   updatePageNumber();
   updateZoom();
 }
@@ -225,14 +228,18 @@ async function buildReader(startIndex = 0) {
 function nextPage() {
   if (!pageFlip || !flipReady) return;
   if (currentIndex >= totalPages - 1) return;
+
   pageFlip.flipNext();
 }
 
 function previousPage() {
   if (!pageFlip || !flipReady) return;
   if (currentIndex <= 0) return;
+
   pageFlip.flipPrev();
 }
+
+/* NOMOR HALAMAN DAN INDIKATOR PROGRES */
 
 function updatePageNumber() {
   const label = document.getElementById("page-number");
@@ -252,6 +259,43 @@ function updatePageNumber() {
   document.getElementById("fs-prev").disabled = currentIndex <= 0;
   document.getElementById("next").disabled = currentIndex >= totalPages - 1;
   document.getElementById("fs-next").disabled = currentIndex >= totalPages - 1;
+
+  // MENGHITUNG HALAMAN YANG SUDAH DICAPAI
+  const viewedPages = currentIndex === 0
+    ? 1
+    : Math.min(totalPages, currentIndex + 2);
+
+  // MENGHITUNG PERSENTASE
+  const percentage = totalPages > 0
+    ? Math.round((viewedPages / totalPages) * 100)
+    : 0;
+
+  // MEMPERBARUI TEKS POSISI HALAMAN
+  const progressPosition =
+    document.getElementById("progress-position");
+
+  if (progressPosition) {
+    progressPosition.textContent =
+      currentIndex === 0
+        ? "Sampul majalah"
+        : "Halaman " + viewedPages + " dari " + totalPages;
+  }
+
+  // MEMPERBARUI ANGKA PERSENTASE
+  const progressPercent =
+    document.getElementById("progress-percent");
+
+  if (progressPercent) {
+    progressPercent.textContent = percentage + "%";
+  }
+
+  // MEMPERBARUI GARIS PROGRES
+  const progressBar =
+    document.getElementById("progress-bar");
+
+  if (progressBar) {
+    progressBar.style.width = percentage + "%";
+  }
 }
 
 /* SUARA KERTAS */
@@ -544,19 +588,14 @@ function exitFullscreen() {
   }
 }
 
-
 /* PENYESUAIAN TAMPILAN LAYAR */
 
 function onFullscreenChange() {
-  // Reset zoom ketika masuk atau keluar layar penuh
   zoom = 1;
 
-  // Reset posisi geser
   zoomScroll.scrollLeft = 0;
   zoomScroll.scrollTop = 0;
 
-  // Tunggu perubahan ukuran layar selesai,
-  // lalu sesuaikan posisi majalah tanpa membangun ulang PageFlip.
   requestAnimationFrame(() => {
     updateZoom();
   });
@@ -572,8 +611,6 @@ document.addEventListener(
   onFullscreenChange
 );
 
-// Ketika ukuran layar berubah, cukup sesuaikan posisi tampilan.
-// Jangan menghancurkan dan membangun ulang objek PageFlip.
 window.addEventListener("resize", () => {
   requestAnimationFrame(() => {
     if (pdf && pageFlip) {
@@ -581,7 +618,6 @@ window.addEventListener("resize", () => {
     }
   });
 });
-
 
 /* TOMBOL */
 
