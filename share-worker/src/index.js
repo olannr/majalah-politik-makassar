@@ -114,12 +114,12 @@ function renderPage(magazine, shareUrl) {
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
 <meta property="og:url" content="${u}">
-${image ? `<meta property="og:image" content="${i}">` : ""}
+${image ? `<meta property="og:image" content="${i}">\n<meta property="og:image:secure_url" content="${i}">\n<meta property="og:image:alt" content="Sampul ${t}">` : ""}
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${t}">
 <meta name="twitter:description" content="${d}">
-${image ? `<meta name="twitter:image" content="${i}">` : ""}
+${image ? `<meta name="twitter:image" content="${i}">\n<meta name="twitter:image:alt" content="Sampul ${t}">` : ""}
 
 <meta name="theme-color" content="#701D32">
 
