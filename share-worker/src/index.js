@@ -54,10 +54,10 @@ async function getMagazine(slug) {
   endpoint.searchParams.set("limit", "1");
 
   const response = await fetch(endpoint, {
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: "Bearer " + SUPABASE_KEY
-    }
+  headers: {
+    apikey: SUPABASE_KEY
+  }
+});
   });
 
   if (!response.ok) {
