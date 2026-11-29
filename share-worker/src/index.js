@@ -55,9 +55,10 @@ async function getMagazine(slug) {
 
   const response = await fetch(endpoint, {
   headers: {
-    apikey: SUPABASE_KEY
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + SUPABASE_KEY
   }
-  });
+});
 
   if (!response.ok) {
     throw new Error("Database error: " + response.status);
