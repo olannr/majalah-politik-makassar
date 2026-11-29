@@ -259,10 +259,7 @@ async function buildReader(startIndex = 0) {
   pageFlip.on("flip", async event => {
     currentIndex = event.data;
 
-    // SIMPAN POSISI MEMBACA
     saveReadingPosition();
-
-    // PERBARUI NOMOR DAN PROGRES
     updatePageNumber();
 
     await loadNearbyPages(currentIndex + 1);
@@ -280,7 +277,7 @@ async function buildReader(startIndex = 0) {
   updateZoom();
 }
 
-/* NAVIGASI */
+/* NAVIGASI HALAMAN */
 
 function nextPage() {
   if (!pageFlip || !flipReady) return;
@@ -294,6 +291,90 @@ function previousPage() {
   if (currentIndex <= 0) return;
 
   pageFlip.flipPrev();
+}
+
+/* LOMPAT LANGSUNG KE HALAMAN */
+
+function jumpToPage(inputId) {
+  if (!pageFlip || !flipReady) {
+    statusText.textContent =
+      "Majalah masih dimuat. Silakan tunggu.";
+    return;
+  }
+
+  const input = document.getElementById(inputId);
+
+  if (!input) return;
+
+  const pageNumber = Number(input.value);
+
+  if (
+    input.value.trim() === "" ||
+    !Number.isInteger(pageNumber) ||
+    pageNumber < 1 ||
+    pageNumber > totalPages
+  ) {
+    statusText.textContent =
+      "Masukkan nomor halaman antara 1 sampai " +
+      totalPages + ".";
+
+    input.focus();
+    return;
+  }
+
+  const targetIndex = pageNumber - 1;
+
+  if (targetIndex === currentIndex) {
+    statusText.textContent =
+      "Anda sedang berada di halaman tersebut.";
+    return;
+  }
+
+  if (typeof pageFlip.turnToPage !== "function") {
+    statusText.textContent =
+      "Fungsi navigasi halaman tidak tersedia.";
+    console.error("PageFlip turnToPage() tidak ditemukan.");
+    return;
+  }
+
+  statusText.textContent =
+    "Membuka halaman " + pageNumber + "...";
+
+  pageFlip.turnToPage(targetIndex);
+}
+
+/* HUBUNGKAN TOMBOL LOMPAT HALAMAN */
+
+const jumpButton = document.getElementById("jump-button");
+const jumpInput = document.getElementById("jump-page");
+
+const fsJumpButton = document.getElementById("fs-jump-button");
+const fsJumpInput = document.getElementById("fs-jump-page");
+
+if (jumpButton) {
+  jumpButton.onclick = () => jumpToPage("jump-page");
+}
+
+if (fsJumpButton) {
+  fsJumpButton.onclick = () => jumpToPage("fs-jump-page");
+}
+
+if (jumpInput) {
+  jumpInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      jumpToPage("jump-page");
+    }
+  });
+}
+
+if (fsJumpInput) {
+  fsJumpInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      jumpToPage("fs-jump-page");
+    }
+  });
 }
 
 /* NOMOR HALAMAN DAN INDIKATOR PROGRES */
@@ -317,6 +398,19 @@ function updatePageNumber() {
   document.getElementById("next").disabled = currentIndex >= totalPages - 1;
   document.getElementById("fs-next").disabled = currentIndex >= totalPages - 1;
 
+  // SINKRONISASI KOLOM LOMPAT HALAMAN
+  const selectedPage = currentIndex + 1;
+
+  if (jumpInput) {
+    jumpInput.value = selectedPage;
+    jumpInput.max = totalPages;
+  }
+
+  if (fsJumpInput) {
+    fsJumpInput.value = selectedPage;
+    fsJumpInput.max = totalPages;
+  }
+
   // MENGHITUNG HALAMAN YANG SUDAH DICAPAI
   const viewedPages = currentIndex === 0
     ? 1
@@ -327,7 +421,6 @@ function updatePageNumber() {
     ? Math.round((viewedPages / totalPages) * 100)
     : 0;
 
-  // MEMPERBARUI TEKS POSISI HALAMAN
   const progressPosition =
     document.getElementById("progress-position");
 
@@ -338,7 +431,6 @@ function updatePageNumber() {
         : "Halaman " + viewedPages + " dari " + totalPages;
   }
 
-  // MEMPERBARUI ANGKA PERSENTASE
   const progressPercent =
     document.getElementById("progress-percent");
 
@@ -346,7 +438,6 @@ function updatePageNumber() {
     progressPercent.textContent = percentage + "%";
   }
 
-  // MEMPERBARUI GARIS PROGRES
   const progressBar =
     document.getElementById("progress-bar");
 
@@ -700,6 +791,16 @@ document.getElementById("sound").onclick = () => {
 /* KEYBOARD */
 
 document.addEventListener("keydown", event => {
+  if (
+    event.target &&
+    (
+      event.target.tagName === "INPUT" ||
+      event.target.tagName === "TEXTAREA"
+    )
+  ) {
+    return;
+  }
+
   if (event.key === "ArrowRight") nextPage();
   if (event.key === "ArrowLeft") previousPage();
   if (event.key === "+" || event.key === "=") zoomIn();
@@ -750,7 +851,6 @@ async function startReader() {
       throw new Error("PDF tidak memiliki halaman.");
     }
 
-    // AMBIL POSISI TERAKHIR
     statusText.textContent =
       "Memeriksa posisi membaca terakhir...";
 
@@ -758,7 +858,6 @@ async function startReader() {
 
     currentIndex = savedIndex;
 
-    // BUKA MAJALAH DARI POSISI TERAKHIR
     await buildReader(savedIndex);
 
     if (savedIndex > 0) {
