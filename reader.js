@@ -774,24 +774,17 @@ function exitFullscreen() {
 /* PENYESUAIAN TAMPILAN LAYAR */
 
 function onFullscreenChange() {
+  // Jangan hancurkan dan bangun ulang PageFlip saat transisi fullscreen.
+  // Perubahan ukuran cukup ditangani dengan menghitung ulang area zoom.
   zoom = 1;
 
   zoomScroll.scrollLeft = 0;
   zoomScroll.scrollTop = 0;
 
-  // Ukuran area baca berubah saat masuk/keluar fullscreen.
-  // Bangun ulang flipbook pada indeks halaman yang sama agar
-  // ukuran halaman mengikuti ruang layar yang baru.
   requestAnimationFrame(() => {
-    if (pdf && pageFlip) {
-      buildReader(currentIndex).catch(error => {
-        console.error("Gagal menyesuaikan ukuran pembaca:", error);
-        statusText.textContent =
-          "Tampilan pembaca gagal disesuaikan: " + error.message;
-      });
-    } else {
+    requestAnimationFrame(() => {
       updateZoom();
-    }
+    });
   });
 }
 
