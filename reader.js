@@ -34,6 +34,22 @@ let rendering = new Map();
 
 let flipReady = false;
 
+
+async function catatAnalitik(magazineId, eventType) {
+  try {
+    const config = window.SUPABASE_CONFIG;
+    if (!config?.url || !config?.anonKey) return;
+    await fetch(config.url + "/functions/v1/record-magazine-analytics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": config.anonKey },
+      body: JSON.stringify({ magazine_id: magazineId, event_type: eventType }),
+      keepalive: true
+    });
+  } catch (error) {
+    console.warn("Statistik majalah tidak dapat dikirim:", error);
+  }
+}
+
 /* SIMPAN POSISI MEMBACA */
 
 let STORAGE_KEY = "";
@@ -879,6 +895,8 @@ async function startReader() {
       throw new Error("File PDF majalah belum tersedia.");
     }
 
+    catatAnalitik(majalah.id, "reader_open");
+
     PDF_URL = supabase.storage
       .from("magazine-pdf")
       .getPublicUrl(majalah.pdf_path).data.publicUrl;
@@ -904,6 +922,7 @@ async function startReader() {
 
     if (shareButton) {
       shareButton.onclick = async () => {
+        catatAnalitik(majalah.id, "share_click");
         const shareData = {
           title: majalah.title,
           text: "Baca " + majalah.title +
