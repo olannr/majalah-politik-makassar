@@ -662,9 +662,12 @@
       const readerUrl =
         "reader.html?id=" + encodeURIComponent(majalah.id);
 
-      // Gunakan halaman pembaca pada domain yang sedang aktif (Cloudflare Pages).
-      // Dengan begitu tautan berbagi tidak lagi mengarah ke domain Worker lama.
-      const shareUrl = new URL(readerUrl, window.location.origin).href;
+      // Gunakan endpoint share Cloudflare Pages agar WhatsApp membaca
+      // metadata Open Graph dan sampul edisi yang sesuai.
+      const shareUrl = new URL(
+        "share/" + encodeURIComponent(String(majalah.id)),
+        window.location.origin
+      ).href;
 
       tombolBaca.href = readerUrl;
       tombolBaca.target = "_blank";
