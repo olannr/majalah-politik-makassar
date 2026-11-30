@@ -510,6 +510,25 @@
     const jumlahHasil = document.getElementById("jumlah-hasil");
     let semuaMajalah = [];
 
+
+    async function catatAnalitik(magazineId, eventType) {
+      try {
+        const config = window.SUPABASE_CONFIG;
+        if (!config?.url || !config?.anonKey) return;
+        await fetch(config.url + "/functions/v1/record-magazine-analytics", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": config.anonKey
+          },
+          body: JSON.stringify({ magazine_id: magazineId, event_type: eventType }),
+          keepalive: true
+        });
+      } catch (error) {
+        console.warn("Statistik majalah tidak dapat dikirim:", error);
+      }
+    }
+
     function buatElemen(tag, teks, className) {
       const el = document.createElement(tag);
 
@@ -617,6 +636,7 @@
       tombolBaca.target = "_blank";
       tombolBaca.rel = "noopener noreferrer";
 
+      tombolBaca.addEventListener("click", function () { catatAnalitik(majalah.id, "catalog_click"); });
       actions.appendChild(tombolBaca);
 
       const tombolBagikan = buatElemen(
@@ -628,6 +648,7 @@
       tombolBagikan.type = "button";
 
       tombolBagikan.addEventListener("click", async function () {
+        catatAnalitik(majalah.id, "share_click");
 
         const dataBagikan = {
           title: majalah.title,
