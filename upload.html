@@ -297,7 +297,7 @@
           required
         >
         <span class="hint">
-          Format PDF, ukuran maksimal 50 MB.
+          Format PDF, ukuran maksimal 25 MB.
         </span>
       </div>
 
@@ -309,9 +309,9 @@
           accept="image/jpeg,image/png,image/webp"
         >
         <span class="hint">
-          Format JPG, PNG, atau WEBP. Maksimal 5 MB.
-          Sampul akan otomatis diubah menjadi JPG dan dikompres maksimal 500 KB
-          sebelum disimpan. Sampul bersifat opsional.
+          Format JPG, PNG, atau WEBP. File sumber maksimal 5 MB.
+          Sampul otomatis diubah menjadi JPG dan dikompres hingga maksimal 500 KB sebelum disimpan.
+          Jika hasil kompresi masih melebihi 500 KB, unggahan ditolak. Sampul bersifat opsional.
         </span>
       </div>
 
@@ -507,8 +507,8 @@
       return;
     }
 
-    if (filePDF.size > 50 * 1024 * 1024) {
-      pesan("Ukuran PDF melebihi batas 50 MB.", false);
+    if (filePDF.size > 25 * 1024 * 1024) {
+      pesan("Ukuran PDF melebihi batas maksimal 25 MB.", false);
       return;
     }
 
