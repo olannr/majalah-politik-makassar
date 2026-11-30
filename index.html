@@ -662,10 +662,9 @@
       const readerUrl =
         "reader.html?id=" + encodeURIComponent(majalah.id);
 
-      const shareUrl =
-        "https://majalah-politik-makassar.olanakuntpp.workers.dev/" +
-        encodeURIComponent(String(majalah.month).trim().toLowerCase()) +
-        "-" + encodeURIComponent(majalah.year);
+      // Gunakan halaman pembaca pada domain yang sedang aktif (Cloudflare Pages).
+      // Dengan begitu tautan berbagi tidak lagi mengarah ke domain Worker lama.
+      const shareUrl = new URL(readerUrl, window.location.origin).href;
 
       tombolBaca.href = readerUrl;
       tombolBaca.target = "_blank";
