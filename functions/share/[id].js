@@ -28,7 +28,7 @@ export async function onRequest(context) {
 
   let title = "Majalah Pemantauan Situasi Politik Makassar";
   let description = "Baca edisi Majalah Pemantauan Situasi Politik Kota Makassar.";
-  let image = new URL("/assets/og-default.jpg", request.url).toString();
+  let image = "";
 
   try {
     const endpoint = new URL(SUPABASE_URL + "/rest/v1/magazines");
@@ -39,7 +39,6 @@ export async function onRequest(context) {
     const response = await fetch(endpoint.toString(), {
       headers: {
         apikey: SUPABASE_ANON_KEY,
-        Authorization: "Bearer " + SUPABASE_ANON_KEY
       }
     });
 
@@ -59,6 +58,7 @@ export async function onRequest(context) {
   }
 
   const shareUrl = new URL("/share/" + encodeURIComponent(id), request.url).toString();
+  const imageMeta = image ? `\n<meta property="og:image" content="${escapeHtml(image)}">\n<meta property="og:image:secure_url" content="${escapeHtml(image)}">\n<meta property="og:image:alt" content="Sampul ${escapeHtml(title)}">\n<meta name="twitter:image" content="${escapeHtml(image)}">` : "";
   const html = `<!doctype html>
 <html lang="id">
 <head>
