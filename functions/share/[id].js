@@ -72,13 +72,10 @@ export async function onRequest(context) {
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${escapeHtml(shareUrl)}">
-<meta property="og:image" content="${escapeHtml(image)}">
-<meta property="og:image:secure_url" content="${escapeHtml(image)}">
-<meta property="og:image:alt" content="Sampul ${escapeHtml(title)}">
+${imageMeta}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
-<meta name="twitter:image" content="${escapeHtml(image)}">
 <meta http-equiv="refresh" content="0;url=${escapeHtml(fallbackUrl)}">
 </head>
 <body>
