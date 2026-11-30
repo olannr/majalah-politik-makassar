@@ -666,7 +666,9 @@ bookArea.addEventListener("pointerdown", event => {
     return;
   }
 
-  if (panMode && zoom > 1 && pointers.size === 1) {
+  // Mode Geser dapat dimulai pada ukuran berapa pun.
+  // Jika area memang belum overflow, posisi scroll akan tetap di batasnya.
+  if (panMode && pointers.size === 1) {
     dragging = true;
 
     dragStartX = event.clientX;
@@ -714,14 +716,18 @@ bookArea.addEventListener("pointermove", event => {
     return;
   }
 
-  if (dragging && panMode && zoom > 1) {
+  if (dragging && panMode) {
     event.preventDefault();
 
     const dx = event.clientX - dragStartX;
     const dy = event.clientY - dragStartY;
 
-    zoomScroll.scrollLeft = scrollStartX - dx;
-    zoomScroll.scrollTop = scrollStartY - dy;
+    // Batasi pergeseran sesuai area yang benar-benar dapat digulir.
+    const maxLeft = Math.max(0, zoomScroll.scrollWidth - zoomScroll.clientWidth);
+    const maxTop = Math.max(0, zoomScroll.scrollHeight - zoomScroll.clientHeight);
+
+    zoomScroll.scrollLeft = Math.max(0, Math.min(maxLeft, scrollStartX - dx));
+    zoomScroll.scrollTop = Math.max(0, Math.min(maxTop, scrollStartY - dy));
   }
 }, { passive: false, capture: true });
 
@@ -773,8 +779,19 @@ function onFullscreenChange() {
   zoomScroll.scrollLeft = 0;
   zoomScroll.scrollTop = 0;
 
+  // Ukuran area baca berubah saat masuk/keluar fullscreen.
+  // Bangun ulang flipbook pada indeks halaman yang sama agar
+  // ukuran halaman mengikuti ruang layar yang baru.
   requestAnimationFrame(() => {
-    updateZoom();
+    if (pdf && pageFlip) {
+      buildReader(currentIndex).catch(error => {
+        console.error("Gagal menyesuaikan ukuran pembaca:", error);
+        statusText.textContent =
+          "Tampilan pembaca gagal disesuaikan: " + error.message;
+      });
+    } else {
+      updateZoom();
+    }
   });
 }
 
