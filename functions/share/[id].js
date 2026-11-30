@@ -1,0 +1,97 @@
+const SUPABASE_URL = "https://aghckttcvfxhkpkbqcfk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_0NhCzPSShbND5Qy2QYj7A_Fc-Ew3ye";
+
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function publicCoverUrl(path) {
+  if (!path) return "";
+  const safePath = String(path).split("/").map(encodeURIComponent).join("/");
+  return SUPABASE_URL + "/storage/v1/object/public/magazine-covers/" + safePath;
+}
+
+export async function onRequest(context) {
+  const { request, params } = context;
+  const id = String(params.id || "");
+  const fallbackUrl = new URL("/reader.html?id=" + encodeURIComponent(id), request.url).toString();
+
+  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+    return Response.redirect(new URL("/", request.url), 302);
+  }
+
+  let title = "Majalah Pemantauan Situasi Politik Makassar";
+  let description = "Baca edisi Majalah Pemantauan Situasi Politik Kota Makassar.";
+  let image = new URL("/assets/og-default.jpg", request.url).toString();
+
+  try {
+    const endpoint = new URL(SUPABASE_URL + "/rest/v1/magazines");
+    endpoint.searchParams.set("id", "eq." + id);
+    endpoint.searchParams.set("status", "eq.published");
+    endpoint.searchParams.set("select", "title,month,year,description,cover_path");
+
+    const response = await fetch(endpoint.toString(), {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    });
+
+    if (response.ok) {
+      const rows = await response.json();
+      const magazine = rows && rows[0];
+      if (magazine) {
+        title = magazine.title || title;
+        description = magazine.description ||
+          ("Edisi " + (magazine.month || "") + " " + (magazine.year || "") +
+          " — Majalah Pemantauan Situasi Politik Makassar.");
+        if (magazine.cover_path) image = publicCoverUrl(magazine.cover_path);
+      }
+    }
+  } catch (error) {
+    // Keep a useful generic preview and still open the reader if the API is temporarily unavailable.
+  }
+
+  const shareUrl = new URL("/share/" + encodeURIComponent(id), request.url).toString();
+  const html = `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)} - Majalah Pemantauan Situasi Politik Makassar</title>
+<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${escapeHtml(shareUrl)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Majalah Pemantauan Situasi Politik Makassar">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(shareUrl)}">
+<meta property="og:image" content="${escapeHtml(image)}">
+<meta property="og:image:secure_url" content="${escapeHtml(image)}">
+<meta property="og:image:alt" content="Sampul ${escapeHtml(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${escapeHtml(image)}">
+<meta http-equiv="refresh" content="0;url=${escapeHtml(fallbackUrl)}">
+</head>
+<body>
+<p>Membuka majalah… Jika halaman tidak berpindah, <a href="${escapeHtml(fallbackUrl)}">tekan di sini untuk membaca majalah</a>.</p>
+<script>window.location.replace(${JSON.stringify(fallbackUrl)});</script>
+</body>
+</html>`;
+
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=300, s-maxage=300",
+      "x-content-type-options": "nosniff"
+    }
+  });
+}
