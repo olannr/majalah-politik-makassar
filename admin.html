@@ -180,6 +180,29 @@
 
     </form>
 
+    <div style="margin-top:14px;text-align:center;font-size:13px">
+      <a href="#" id="buka-lupa-password" style="color:#701d32;text-decoration:none;font-weight:bold">Lupa Password?</a>
+      <span style="color:#aaa"> · </span>
+      <a href="#" id="buka-bantuan-email" style="color:#701d32;text-decoration:none">Lupa email login?</a>
+    </div>
+
+    <form id="form-lupa-password" style="display:none;margin-top:22px;padding-top:18px;border-top:1px solid #eee">
+      <h2 style="font-size:17px;color:#701d32;margin:0 0 8px">Reset Password</h2>
+      <p style="font-size:13px;line-height:1.5;color:#777;margin:0 0 14px">Masukkan email yang digunakan untuk login. Kami akan mengirim tautan pemulihan jika permintaan dapat diproses.</p>
+      <div class="form-group">
+        <label for="email-reset">Email login</label>
+        <input type="email" id="email-reset" placeholder="Masukkan email terdaftar" autocomplete="email" required>
+      </div>
+      <button type="submit" id="tombol-reset">KIRIM TAUTAN PEMULIHAN</button>
+      <div id="pesan-reset" role="status" aria-live="polite" style="display:none;margin-top:14px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5"></div>
+      <button type="button" id="tutup-reset" style="margin-top:10px;background:#eee;color:#555">KEMBALI KE LOGIN</button>
+    </form>
+
+    <div id="bantuan-email" style="display:none;margin-top:16px;padding:14px;background:#f8f5f6;border-radius:8px;font-size:13px;line-height:1.6">
+      <strong style="color:#701d32">Email adalah username akun.</strong><br>
+      Coba cari pesan undangan atau aktivasi akun E-Majalah Politik di kotak masuk email, termasuk folder Spam. Alamat tujuan email tersebut adalah email login Anda. Jika masih ada perangkat yang sedang login, jangan keluar sebelum memastikan alamat email akun.
+    </div>
+
     <a class="kembali" href="index.html">
       ← Kembali ke halaman utama
     </a>
@@ -201,6 +224,63 @@
       pesan.style.background = berhasil ? "#e1f5e5" : "#ffe5e5";
       pesan.style.color = berhasil ? "#176b2c" : "#a32222";
     }
+
+    const formReset = document.getElementById("form-lupa-password");
+    const tombolReset = document.getElementById("tombol-reset");
+    const pesanReset = document.getElementById("pesan-reset");
+    const bantuanEmail = document.getElementById("bantuan-email");
+
+    document.getElementById("buka-lupa-password").addEventListener("click", function(e) {
+      e.preventDefault();
+      bantuanEmail.style.display = "none";
+      formReset.style.display = "block";
+      document.getElementById("email-reset").value = document.getElementById("email").value.trim();
+      pesanReset.style.display = "none";
+      document.getElementById("email-reset").focus();
+    });
+
+    document.getElementById("buka-bantuan-email").addEventListener("click", function(e) {
+      e.preventDefault();
+      formReset.style.display = "none";
+      bantuanEmail.style.display = bantuanEmail.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("tutup-reset").addEventListener("click", function() {
+      formReset.style.display = "none";
+      pesanReset.style.display = "none";
+    });
+
+    formReset.addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (!window.magazineSupabase) {
+        pesanReset.textContent = "Koneksi sistem belum tersedia. Silakan muat ulang halaman.";
+        pesanReset.style.display = "block";
+        pesanReset.style.background = "#ffe5e5";
+        pesanReset.style.color = "#a32222";
+        return;
+      }
+      const email = document.getElementById("email-reset").value.trim();
+      tombolReset.disabled = true;
+      tombolReset.textContent = "MENGIRIM...";
+      pesanReset.style.display = "none";
+      try {
+        const redirectTo = new URL("set-password.html", window.location.href).href;
+        const { error } = await window.magazineSupabase.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        pesanReset.textContent = "Jika alamat email dapat menerima pemulihan, tautan akan dikirim. Periksa kotak masuk dan folder Spam.";
+        pesanReset.style.display = "block";
+        pesanReset.style.background = "#e1f5e5";
+        pesanReset.style.color = "#176b2c";
+      } catch (error) {
+        pesanReset.textContent = "Permintaan belum dapat diproses. Periksa koneksi dan coba lagi beberapa saat.";
+        pesanReset.style.display = "block";
+        pesanReset.style.background = "#ffe5e5";
+        pesanReset.style.color = "#a32222";
+      } finally {
+        tombolReset.disabled = false;
+        tombolReset.textContent = "KIRIM TAUTAN PEMULIHAN";
+      }
+    });
 
     formLogin.addEventListener("submit", async function(event) {
       event.preventDefault();
