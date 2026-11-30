@@ -415,54 +415,6 @@
 
   </div>
 
-  <!-- STATISTIK -->
-  <div class="stats">
-
-    <div class="stat-card">
-      <span>Majalah Terbit</span>
-      <strong id="jumlah-majalah">-</strong>
-    </div>
-
-    <div class="stat-card">
-      <span>Status Sistem</span>
-      <strong style="font-size:20px">Aktif</strong>
-    </div>
-
-  </div>
-
-  <!-- DASHBOARD PENYIMPANAN ARSIP -->
-  <section class="storage-panel" aria-labelledby="storage-title">
-    <div class="storage-heading">
-      <h2 id="storage-title">Penyimpanan Arsip Majalah</h2>
-      <button class="storage-refresh" id="refresh-storage" type="button">↻ Perbarui</button>
-    </div>
-    <div class="storage-summary" id="storage-status">Menghitung penggunaan penyimpanan...</div>
-    <div class="storage-number" id="storage-total">--</div>
-    <div class="storage-track" aria-label="Penggunaan penyimpanan">
-      <div class="storage-bar" id="storage-bar"></div>
-    </div>
-    <div class="storage-summary" id="storage-percent">Kapasitas acuan paket Free: 1 GB</div>
-    <div class="storage-breakdown">
-      <div class="storage-item">
-        <span>File PDF</span>
-        <strong id="storage-pdf">--</strong>
-      </div>
-      <div class="storage-item">
-        <span>Sampul majalah</span>
-        <strong id="storage-covers">--</strong>
-      </div>
-      <div class="storage-item">
-        <span>Jumlah file</span>
-        <strong id="storage-count">--</strong>
-      </div>
-    </div>
-    <p class="storage-footnote">
-      Angka dihitung dari file pada bucket magazine-pdf dan magazine-covers.
-      Kapasitas 1 GB adalah acuan kuota Storage paket Free, bukan pembacaan kuota akun secara langsung.
-      File di bucket lain dan penggunaan layanan lain tidak dihitung di sini.
-    </p>
-  </section>
-
   <!-- DAFTAR MAJALAH TERBIT -->
   <section class="section">
 
@@ -652,7 +604,7 @@
           ? "Super Admin"
           : "Administrator";
 
-      await Promise.all([muatMajalah(), muatPenyimpanan()]);
+      await Promise.all([muatMajalah(), muatAnalitik()]);
 
     } catch (error) {
 
@@ -663,6 +615,96 @@
 
     }
 
+  }
+
+
+  function isiDaftarAnalitik(id, values, labelFallback) {
+    const target = document.getElementById(id);
+    target.replaceChildren();
+    const entries = [...values.entries()].sort((a,b) => b[1]-a[1]).slice(0,10);
+    if (!entries.length) {
+      target.textContent = "Belum ada data lokasi.";
+      return;
+    }
+    entries.forEach(([name,count]) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eee";
+      const place = document.createElement("span");
+      place.textContent = name || labelFallback;
+      const number = document.createElement("strong");
+      number.textContent = count.toLocaleString("id-ID");
+      row.append(place,number);
+      target.appendChild(row);
+    });
+  }
+
+  async function muatAnalitik() {
+    const status = document.getElementById("analytics-status");
+    status.textContent = "Mengambil data statistik...";
+    try {
+      const { data: events, error } = await supabase
+        .from("magazine_analytics")
+        .select("magazine_id,event_type,country,province,city,created_at")
+        .order("created_at", { ascending: false })
+        .limit(10000);
+      if (error) throw error;
+
+      const rows = events || [];
+      const counts = { reader_open: 0, catalog_click: 0, share_click: 0 };
+      const countries = new Map(), provinces = new Map(), cities = new Map(), perMagazine = new Map();
+      rows.forEach(event => {
+        counts[event.event_type] = (counts[event.event_type] || 0) + 1;
+        if (event.country) countries.set(event.country, (countries.get(event.country) || 0) + 1);
+        if (event.province) provinces.set(event.province, (provinces.get(event.province) || 0) + 1);
+        if (event.city) cities.set(event.city, (cities.get(event.city) || 0) + 1);
+        if (!perMagazine.has(event.magazine_id)) perMagazine.set(event.magazine_id, { reader_open:0, catalog_click:0, share_click:0 });
+        const m = perMagazine.get(event.magazine_id);
+        m[event.event_type] = (m[event.event_type] || 0) + 1;
+      });
+
+      document.getElementById("analytics-reads").textContent = (counts.reader_open || 0).toLocaleString("id-ID");
+      document.getElementById("analytics-clicks").textContent = (counts.catalog_click || 0).toLocaleString("id-ID");
+      document.getElementById("analytics-shares").textContent = (counts.share_click || 0).toLocaleString("id-ID");
+      isiDaftarAnalitik("analytics-countries", countries, "Tidak diketahui");
+      isiDaftarAnalitik("analytics-provinces", provinces, "Tidak diketahui");
+      isiDaftarAnalitik("analytics-cities", cities, "Tidak diketahui");
+
+      const { data: magazines, error: magazineError } = await supabase
+        .from("magazines")
+        .select("id,title,month,year")
+        .eq("status","published")
+        .order("year",{ascending:false});
+      if (magazineError) throw magazineError;
+
+      const body = document.getElementById("analytics-magazines");
+      body.replaceChildren();
+      (magazines || []).forEach(magazine => {
+        const stats = perMagazine.get(magazine.id) || {};
+        const tr = document.createElement("tr");
+        tr.style.borderBottom = "1px solid #eee";
+        [magazine.title + " (" + magazine.month + " " + magazine.year + ")",
+          (stats.reader_open || 0).toLocaleString("id-ID"),
+          (stats.catalog_click || 0).toLocaleString("id-ID"),
+          (stats.share_click || 0).toLocaleString("id-ID")
+        ].forEach(value => {
+          const td = document.createElement("td");
+          td.style.padding = "10px";
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      if (!(magazines || []).length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4; td.style.padding = "12px"; td.textContent = "Belum ada edisi majalah.";
+        tr.appendChild(td); body.appendChild(tr);
+      }
+      status.textContent = "Statistik diperbarui: " + new Date().toLocaleString("id-ID") +
+        ". Menampilkan " + rows.length.toLocaleString("id-ID") + " aktivitas terakhir.";
+    } catch (error) {
+      status.textContent = "Statistik belum dapat dimuat: " + error.message;
+    }
   }
 
   /* MEMUAT DAFTAR MAJALAH TERBIT */
@@ -765,7 +807,7 @@
 
   }
 
-  document.getElementById("refresh-storage").addEventListener("click", muatPenyimpanan);
+  document.getElementById("refresh-analytics").addEventListener("click", muatAnalitik);
 
   /* LOGOUT */
   document
