@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Analisis dan Evaluasi | Pemantauan Situasi Politik Kota Makassar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--maroon:#701d32;--dark:#481322;--paper:#fff;--bg:#f5f3f4;--text:#30282b;--muted:#777}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{background:var(--maroon);color:#fff;padding:18px 22px}.head{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.head h1{font-size:18px;margin:0}.head p{font-size:12px;margin:3px 0 0;opacity:.85}
+main{max-width:1180px;margin:24px auto;padding:0 16px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.topline h2{margin:0;color:var(--maroon);font-size:22px}
+button,a.btn{border:0;border-radius:7px;padding:11px 15px;background:var(--maroon);color:#fff;text-decoration:none;font-weight:bold;font-size:13px;cursor:pointer}button.secondary,a.secondary{background:#fff;color:var(--maroon);border:1px solid #d9cbd0}
+.panel{background:#fff;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 3px 12px #00000008}.filters{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;align-items:end}.field label{display:block;font-size:12px;color:#655b5f;margin-bottom:5px}.field select,.field input{width:100%;padding:10px;border:1px solid #d9cbd0;border-radius:7px;background:white;font:14px Arial}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{font-size:13px;color:var(--muted);margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{background:#faf8f8;border:1px solid #eee7e9;border-radius:9px;padding:15px}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi strong{display:block;color:var(--maroon);font-size:27px;margin-top:5px}
+h3{color:var(--maroon);font-size:16px;margin:0 0 12px}.chart-wrap{height:270px;position:relative}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid #eee;text-align:left}th{background:#f8f5f6;color:#5d2637}
+.analysis p{margin:8px 0;font-size:14px}.note{font-size:12px;color:#777;line-height:1.55}.empty{padding:18px;text-align:center;color:#888}
+.report-head{display:none}
+footer{text-align:center;color:#999;font-size:12px;padding:25px}
+@media(max-width:720px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}.head{align-items:flex-start}.topline h2{font-size:19px}}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:#fff}.no-print,header,footer{display:none!important}main{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0;padding:8px 0;break-inside:avoid}.report-head{display:block;text-align:center;border-bottom:3px solid var(--maroon);padding-bottom:10px;margin-bottom:16px}.report-head h1{font-size:17px;color:var(--maroon);margin:0}.report-head h2{font-size:15px;margin:3px 0}.report-head p{margin:3px;font-size:11px}.chart-wrap{height:210px}.two-col{grid-template-columns:1fr 1fr}.kpi{padding:10px}.kpi strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="no-print"><div class="head"><div><h1>E-MAJALAH POLITIK MAKASSAR</h1><p>Panel Analisis dan Evaluasi Internal Poldagri</p></div><a class="btn secondary" href="dashboard.html">← Kembali ke Dashboard</a></div></header>
+<main>
+<div class="topline no-print"><h2>Laporan Analisis dan Evaluasi</h2><button class="secondary" id="refresh">Perbarui Data</button></div>
+<section class="panel no-print">
+<h3>Periode Laporan</h3>
+<div class="filters">
+<div class="field"><label for="jenis">Jenis Periode</label><select id="jenis"><option value="month">Bulanan</option><option value="quarter">Triwulanan</option><option value="year">Tahunan</option><option value="custom">Rentang Tanggal</option></select></div>
+<div class="field" id="bulanWrap"><label for="bulan">Bulan</label><select id="bulan"></select></div>
+<div class="field" id="triwulanWrap" hidden><label for="triwulan">Triwulan</label><select id="triwulan"><option value="1">Triwulan I</option><option value="2">Triwulan II</option><option value="3">Triwulan III</option><option value="4">Triwulan IV</option></select></div>
+<div class="field" id="tahunWrap"><label for="tahun">Tahun</label><select id="tahun"></select></div>
+<div class="field" id="mulaiWrap" hidden><label for="mulai">Tanggal Mulai</label><input type="date" id="mulai"></div>
+<div class="field" id="akhirWrap" hidden><label for="akhir">Tanggal Akhir</label><input type="date" id="akhir"></div>
+</div>
+<div class="actions"><button id="terapkan">Terapkan Periode</button><button class="secondary" id="excel">Unduh Excel</button><button class="secondary" id="pdf">Unduh PDF A4</button></div>
+<div class="status" id="status">Memeriksa akses dan menyiapkan data...</div>
+</section>
+
+<section class="panel">
+<div class="report-head"><h1>PEMANTAUAN SITUASI POLITIK</h1><h2>KOTA MAKASSAR</h2><p><b>LAPORAN ANALISIS DAN EVALUASI</b></p><p id="kop-periode">PERIODE —</p><p>BADAN KESATUAN BANGSA DAN POLITIK KOTA MAKASSAR</p></div>
+<h3>I. RINGKASAN EKSEKUTIF</h3>
+<p id="ringkasan" style="font-size:14px">Menunggu data...</p>
+</section>
+
+<section class="panel">
+<h3>II. GAMBARAN UMUM AKTIVITAS PUBLIKASI</h3>
+<div class="kpis">
+<div class="kpi"><span>Pembukaan Halaman Baca</span><strong id="reads">0</strong></div>
+<div class="kpi"><span>Klik dari Katalog</span><strong id="clicks">0</strong></div>
+<div class="kpi"><span>Penggunaan Tombol Bagikan</span><strong id="shares">0</strong></div>
+</div>
+<p class="note" style="margin-top:12px">Indikator merupakan jumlah aktivitas (event), bukan jumlah orang/pembaca unik. Pembukaan halaman baca tidak membuktikan bahwa seluruh isi majalah telah dibaca.</p>
+</section>
+
+<section class="panel">
+<h3>III. PERKEMBANGAN AKTIVITAS</h3><div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+<p class="note" id="trendInsight"></p>
+</section>
+
+<section class="panel">
+<h3>IV. ANALISIS KINERJA PUBLIKASI PER EDISI</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>Edisi Majalah</th><th>Pembukaan</th><th>Klik Katalog</th><th>Bagikan</th><th>Total Aktivitas</th></tr></thead><tbody id="edisiTable"><tr><td colspan="5">Memuat...</td></tr></tbody></table></div>
+<p id="edisiInsight" class="note"></p>
+</section>
+
+<section class="panel">
+<h3>V. DISTRIBUSI GEOGRAFIS AKTIVITAS</h3>
+<div class="two-col">
+<div><h3 style="font-size:14px">Provinsi</h3><div style="overflow-x:auto"><table><thead><tr><th>Wilayah</th><th>Aktivitas</th></tr></thead><tbody id="provTable"></tbody></table></div></div>
+<div><h3 style="font-size:14px">Kabupaten/Kota</h3><div style="overflow-x:auto"><table><thead><tr><th>Wilayah</th><th>Aktivitas</th></tr></thead><tbody id="cityTable"></tbody></table></div></div>
+</div>
+<p class="note">Lokasi merupakan perkiraan berdasarkan alamat IP, bukan GPS atau alamat pasti. VPN dan jaringan seluler dapat memengaruhi ketepatan lokasi. Wilayah kosong/tidak diketahui tidak ditafsirkan sebagai tidak adanya pembaca.</p>
+</section>
+
+<section class="panel analysis">
+<h3>VI. ANALISIS KUALITATIF DAN INTERPRETASI FENOMENA</h3>
+<div id="analisisKualitatif"><p>Analisis akan disusun setelah data periode dimuat.</p></div>
+</section>
+
+<section class="panel analysis">
+<h3>VII. KESIMPULAN DAN REKOMENDASI</h3>
+<div id="kesimpulan"><p>Menunggu data...</p></div>
+</section>
+<section class="panel"><h3>VIII. METODOLOGI DAN KETERBATASAN DATA</h3>
+<p style="font-size:13px">Laporan disusun melalui pendekatan deskriptif kuantitatif dan interpretasi kualitatif. Data kuantitatif bersumber dari tabel aktivitas publikasi pada sistem E-Majalah Politik Makassar, meliputi pembukaan halaman baca (reader_open), klik katalog (catalog_click), dan penggunaan tombol berbagi (share_click). Analisis kualitatif dilakukan dengan membaca pola distribusi, perubahan intensitas, perbandingan aktivitas antar-edisi, serta keterkaitan antarindikator dalam periode yang dipilih.</p>
+<p style="font-size:13px">Data tidak mengidentifikasi pembaca unik, durasi membaca, tingkat penyelesaian bacaan, maupun keberhasilan pesan dibagikan. Oleh karena itu, jumlah aktivitas tidak dapat disamakan dengan jumlah individu atau ukuran langsung minat, pemahaman, dan partisipasi politik masyarakat. Data lokasi merupakan estimasi berbasis IP. Interpretasi dalam laporan merupakan indikasi awal untuk evaluasi internal, bukan bukti hubungan sebab-akibat.</p>
+</section>
+</main>
+<footer class="no-print">© Badan Kesatuan Bangsa dan Politik Kota Makassar · Bidang Politik Dalam Negeri</footer>
+<script>
+(function(){
+"use strict";
+const sb=window.magazineSupabase;
+const $=id=>document.getElementById(id);
+const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+let events=[],magazines=[],chart=null,period={start:null,end:null,label:""};
+const fmt=n=>(n||0).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function localISO(d){const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function localStart(date){return new Date(date+"T00:00:00").toISOString()}
+function localEnd(date){const d=new Date(date+"T00:00:00");d.setDate(d.getDate()+1);return d.toISOString()}
+function initFilters(){
+ const now=new Date(),y=now.getFullYear();
+ months.forEach((m,i)=>$("bulan").add(new Option(m,String(i+1))));
+ for(let yr=y-4;yr<=y+1;yr++)$("tahun").add(new Option(String(yr),String(yr)));
+ $("bulan").value=String(now.getMonth()+1);$("tahun").value=String(y);
+ $("mulai").value=localISO(new Date(y,now.getMonth(),1));$("akhir").value=localISO(now);
+ $("jenis").addEventListener("change",()=>{
+  const v=$("jenis").value;
+  $("bulanWrap").hidden=v!=="month";$("triwulanWrap").hidden=v!=="quarter";
+  $("mulaiWrap").hidden=v!=="custom";$("akhirWrap").hidden=v!=="custom";
+ });
+}
+function getPeriod(){
+ const y=Number($("tahun").value),v=$("jenis").value;let a,b,label;
+ if(v==="month"){const m=Number($("bulan").value);a=new Date(y,m-1,1);b=new Date(y,m,1);label=months[m-1]+" "+y}
+ else if(v==="quarter"){const q=Number($("triwulan").value),m=(q-1)*3;a=new Date(y,m,1);b=new Date(y,m+3,1);label="Triwulan "+["I","II","III","IV"][q-1]+" Tahun "+y}
+ else if(v==="year"){a=new Date(y,0,1);b=new Date(y+1,0,1);label="Tahun "+y}
+ else {if(!$("mulai").value||!$("akhir").value||$("mulai").value>$("akhir").value)throw Error("Rentang tanggal tidak valid.");a=new Date($("mulai").value+"T00:00:00");b=new Date($("akhir").value+"T00:00:00");b.setDate(b.getDate()+1);label=localISO(a)+" s.d. "+localISO(new Date(b.getTime()-86400000))}
+ return {start:a.toISOString(),end:b.toISOString(),label};
+}
+async function loadAll(){
+ $("status").textContent="Mengambil seluruh aktivitas pada periode yang dipilih...";
+ const collected=[];let from=0;const size=1000;
+ while(true){
+  let q=sb.from("magazine_analytics").select("magazine_id,event_type,country,province,city,created_at").gte("created_at",period.start).lt("created_at",period.end).order("created_at",{ascending:true}).range(from,from+size-1);
+  const {data,error}=await q;if(error)throw error;
+  collected.push(...(data||[]));if(!data||data.length<size)break;from+=size;
+ }
+ events=collected;
+ const {data:ms,error:me}=await sb.from("magazines").select("id,title,month,year").eq("status","published").order("year",{ascending:false}).order("month",{ascending:false});
+ if(me)throw me;magazines=ms||[];
+ render();
+ $("status").textContent="Data berhasil dimuat: "+fmt(events.length)+" aktivitas pada periode "+period.label+".";
+}
+function tally(type){return events.filter(e=>e.event_type===type).length}
+function groupBy(key){const map=new Map();events.forEach(e=>{const v=e[key]||"Tidak diketahui";map.set(v,(map.get(v)||0)+1)});return [...map.entries()].sort((a,b)=>b[1]-a[1])}
+function tableRows(id,rows,empty="Belum ada data"){
+ $(id).innerHTML=rows.length?rows.slice(0,12).map(([a,b])=>"<tr><td>"+esc(a)+"</td><td>"+fmt(b)+"</td></tr>").join(""):'<tr><td colspan="2">'+empty+'</td></tr>';
+}
+function render(){
+ const r=tally("reader_open"),c=tally("catalog_click"),s=tally("share_click"),total=events.length;
+ $("kop-periode").textContent="PERIODE "+period.label.toUpperCase();
+ $("reads").textContent=fmt(r);$("clicks").textContent=fmt(c);$("shares").textContent=fmt(s);
+ const shareRate=total?Math.round(s/total*100):0;
+ $("ringkasan").textContent=total?
+ "Pada periode "+period.label+", sistem mencatat "+fmt(total)+" aktivitas publikasi yang terdiri atas "+fmt(r)+" pembukaan halaman baca, "+fmt(c)+" klik dari katalog, dan "+fmt(s)+" penggunaan tombol berbagi. Data ini menggambarkan intensitas interaksi yang terekam pada platform, bukan jumlah pembaca unik. Distribusi dan kecenderungan aktivitas diuraikan pada bagian analisis berikutnya.":
+ "Pada periode "+period.label+" belum terdapat aktivitas publikasi yang tercatat pada sistem. Kondisi ini berarti belum ada event yang terekam dalam rentang waktu laporan, dan tidak dengan sendirinya membuktikan tidak adanya akses melalui saluran lain.";
+ const daily=new Map();events.forEach(e=>{const d=localISO(new Date(e.created_at));daily.set(d,(daily.get(d)||0)+1)});
+ const labels=[...daily.keys()].sort();const vals=labels.map(x=>daily.get(x));
+ if(chart)chart.destroy();chart=new Chart($("trendChart"),{type:"line",data:{labels,datasets:[{label:"Aktivitas",data:vals,borderColor:"#701d32",backgroundColor:"rgba(112,29,50,.12)",fill:true,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ const peak=labels.length?Math.max(...vals):0,peakDay=labels.length?labels[vals.indexOf(peak)]:"";
+ $("trendInsight").textContent=labels.length?"Aktivitas tertinggi dalam data harian tercatat pada "+peakDay+" sebanyak "+fmt(peak)+" event. Pola harian ini menunjukkan waktu terjadinya interaksi, bukan penyebab meningkat atau menurunnya aktivitas.":"Belum tersedia data tren harian untuk periode ini.";
+ const byMag=new Map();events.forEach(e=>{if(!byMag.has(e.magazine_id))byMag.set(e.magazine_id,{reader_open:0,catalog_click:0,share_click:0,total:0});const x=byMag.get(e.magazine_id);x[e.event_type]=(x[e.event_type]||0)+1;x.total++});
+ const ranked=magazines.map(m=>({name:m.title+" ("+m.month+" "+m.year+")",...(byMag.get(m.id)||{reader_open:0,catalog_click:0,share_click:0,total:0})})).sort((a,b)=>b.total-a.total);
+ $("edisiTable").innerHTML=ranked.length?ranked.map(m=>"<tr><td>"+esc(m.name)+"</td><td>"+fmt(m.reader_open)+"</td><td>"+fmt(m.catalog_click)+"</td><td>"+fmt(m.share_click)+"</td><td><b>"+fmt(m.total)+"</b></td></tr>").join(""):'<tr><td colspan="5">Belum ada edisi terbit.</td></tr>';
+ const top=ranked.find(x=>x.total>0);
+ $("edisiInsight").textContent=top?"Edisi dengan aktivitas terekam terbanyak pada periode ini adalah "+top.name+" ("+fmt(top.total)+" aktivitas). Perbandingan ini dipengaruhi waktu terbit dan lamanya edisi tersedia, sehingga tidak dapat langsung dimaknai sebagai ukuran kualitas isi.":"Belum ada aktivitas yang dapat dibandingkan antar-edisi.";
+ const prov=groupBy("province"),city=groupBy("city");tableRows("provTable",prov);tableRows("cityTable",city);
+ const topProv=prov.find(x=>x[0]!=="Tidak diketahui"),topCity=city.find(x=>x[0]!=="Tidak diketahui");
+ const paragraphs=[];
+ paragraphs.push(total?"Secara deskriptif, sistem merekam "+fmt(total)+" aktivitas. Komposisi aktivitas memperlihatkan "+fmt(r)+" pembukaan halaman baca, "+fmt(c)+" klik katalog, dan "+fmt(s)+" penggunaan tombol berbagi. Komposisi tersebut dapat digunakan untuk membaca tahapan interaksi pengguna, mulai dari penemuan edisi melalui katalog hingga pembukaan halaman baca dan penggunaan fitur berbagi. Namun, ketiga event tidak selalu berasal dari individu yang berbeda dan tidak membuktikan bahwa materi telah dibaca sampai selesai.":"Tidak terdapat event yang tercatat pada periode ini. Karena itu, belum tersedia dasar empiris untuk menilai pola pemanfaatan publikasi pada periode tersebut.");
+ if(topProv)paragraphs.push("Dari sisi persebaran geografis, provinsi dengan aktivitas teridentifikasi terbanyak adalah "+topProv[0]+" sebanyak "+fmt(topProv[1])+" event. Kabupaten/kota yang paling banyak tercatat adalah "+(topCity?topCity[0]+" ("+fmt(topCity[1])+" event)":"belum dapat diidentifikasi secara memadai")+". Temuan ini memberi gambaran jangkauan geografis berdasarkan estimasi lokasi IP. Hasil tersebut perlu dibaca secara hati-hati karena jaringan seluler, VPN, dan konfigurasi penyedia layanan dapat memengaruhi estimasi lokasi.");
+ else paragraphs.push("Informasi provinsi dan kabupaten/kota belum cukup untuk mengidentifikasi konsentrasi geografis aktivitas. Kekosongan data lokasi tidak dapat diartikan sebagai ketiadaan pembaca dari wilayah tertentu.");
+ if(top&&s>0)paragraphs.push("Adanya penggunaan tombol berbagi sebanyak "+fmt(s)+" kali menunjukkan fitur berbagi digunakan dalam periode pengamatan. Hal ini dapat menjadi indikasi awal potensi distribusi ulang publikasi, tetapi sistem hanya mencatat tombol berbagi ditekan dan tidak mengonfirmasi pesan berhasil dikirim atau diterima.");
+ else if(!s)paragraphs.push("Belum tercatat penggunaan tombol berbagi pada periode ini. Hal tersebut dapat menjadi bahan evaluasi untuk meninjau penempatan fitur berbagi dan penyampaian ajakan berbagi, tanpa langsung menyimpulkan bahwa pengguna tidak tertarik pada konten.");
+ paragraphs.push("Secara evaluatif, data dashboard paling tepat dimanfaatkan sebagai indikator jangkauan teknis dan pemanfaatan fitur digital. Untuk memperkuat penilaian mengenai kebutuhan informasi, relevansi isu, dan kualitas konten, hasil statistik dapat dilengkapi dengan umpan balik pembaca, survei singkat, atau catatan evaluasi redaksional.");
+ $("analisisKualitatif").innerHTML=paragraphs.map(p=>"<p>"+esc(p)+"</p>").join("");
+ $("kesimpulan").innerHTML="<p>"+esc(total?"Pada periode "+period.label+" terdapat "+fmt(total)+" aktivitas yang terekam. Indikator pembukaan halaman baca menjadi komponen terbesar/kecil sesuai perbandingan pada tabel, sedangkan persebaran wilayah dan penggunaan fitur berbagi memberi informasi tambahan mengenai pola pemanfaatan publikasi.":"Pada periode "+period.label+" belum terdapat aktivitas yang terekam, sehingga evaluasi kuantitatif dan kualitatif masih terbatas.")+"</p><p><b>Rekomendasi:</b> (1) mempertahankan konsistensi penerbitan dan promosi edisi; (2) mengevaluasi judul, ringkasan, serta kemudahan akses majalah berdasarkan perubahan aktivitas; (3) melengkapi data dashboard dengan umpan balik pembaca agar evaluasi substansi konten tidak hanya bertumpu pada statistik akses.</p>";
+}
+function exportRows(){
+ const rows=[["Edisi Majalah","Pembukaan halaman baca","Klik katalog","Penggunaan tombol berbagi","Total aktivitas"]];
+ const by=new Map();events.forEach(e=>{if(!by.has(e.magazine_id))by.set(e.magazine_id,{reader_open:0,catalog_click:0,share_click:0});by.get(e.magazine_id)[e.event_type]=(by.get(e.magazine_id)[e.event_type]||0)+1});
+ magazines.forEach(m=>{const x=by.get(m.id)||{};rows.push([m.title+" ("+m.month+" "+m.year+")",x.reader_open||0,x.catalog_click||0,x.share_click||0,(x.reader_open||0)+(x.catalog_click||0)+(x.share_click||0)])});
+ return rows;
+}
+function exportExcel(){
+ if(!window.XLSX)throw Error("Pustaka Excel belum termuat. Periksa koneksi internet.");
+ const wb=XLSX.utils.book_new();
+ const main=[["PEMANTAUAN SITUASI POLITIK"],["KOTA MAKASSAR"],["LAPORAN ANALISIS DAN EVALUASI"],["PERIODE "+period.label.toUpperCase()],["BADAN KESATUAN BANGSA DAN POLITIK KOTA MAKASSAR"],[],["I. RINGKASAN EKSEKUTIF"],[$("ringkasan").textContent],[],["II. RINGKASAN INDIKATOR"],["Indikator","Jumlah"],["Pembukaan halaman baca",tally("reader_open")],["Klik dari katalog",tally("catalog_click")],["Penggunaan tombol berbagi",tally("share_click")],["Total aktivitas",events.length],[],["III. ANALISIS KUALITATIF"]];
+ [...$("analisisKualitatif").querySelectorAll("p")].forEach((p,i)=>main.push(["Temuan "+(i+1),p.textContent]));
+ main.push([],["IV. KESIMPULAN DAN REKOMENDASI"],[$("kesimpulan").innerText],[],["V. METODOLOGI DAN KETERBATASAN"],["Data event: reader_open, catalog_click, share_click. Data aktivitas bukan pembaca unik; lokasi merupakan estimasi IP."]);
+ const ws=XLSX.utils.aoa_to_sheet(main);ws["!cols"]=[{wch:34},{wch:100}];ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:1}},{s:{r:1,c:0},e:{r:1,c:1}},{s:{r:2,c:0},e:{r:2,c:1}},{s:{r:3,c:0},e:{r:3,c:1}},{s:{r:4,c:0},e:{r:4,c:1}}];ws["!pageSetup"]={paperSize:9,orientation:"portrait",fitToWidth:1,fitToHeight:0};ws["!margins"]={left:.3,right:.3,top:.5,bottom:.5,header:.2,footer:.2};XLSX.utils.book_append_sheet(wb,ws,"Laporan A4");
+ const ed=XLSX.utils.aoa_to_sheet(exportRows());ed["!cols"]=[{wch:42},{wch:20},{wch:16},{wch:22},{wch:18}];ed["!pageSetup"]={paperSize:9,orientation:"landscape",fitToWidth:1,fitToHeight:0};ed["!autofilter"]={ref:"A1:E"+Math.max(1,exportRows().length)};XLSX.utils.book_append_sheet(wb,ed,"Rekap Edisi");
+ const detail=[["Waktu","Jenis Aktivitas","Edisi","Negara","Provinsi","Kabupaten/Kota"]];events.forEach(e=>{const m=magazines.find(x=>x.id===e.magazine_id);detail.push([new Date(e.created_at).toLocaleString("id-ID"),e.event_type,m?m.title+" ("+m.month+" "+m.year+")":"Edisi tidak ditemukan",e.country||"Tidak diketahui",e.province||"Tidak diketahui",e.city||"Tidak diketahui"])});
+ const raw=XLSX.utils.aoa_to_sheet(detail);raw["!cols"]=[{wch:23},{wch:20},{wch:42},{wch:20},{wch:24},{wch:24}];raw["!pageSetup"]={paperSize:9,orientation:"landscape",fitToWidth:1,fitToHeight:0};XLSX.utils.book_append_sheet(wb,raw,"Data Aktivitas");
+ XLSX.writeFile(wb,"Laporan-Analisis-Evaluasi-Pemantauan-Politik-Makassar-"+period.label.replace(/[^a-z0-9]+/gi,"-")+".xlsx");
+}
+function exportPDF(){
+ if(!window.jspdf?.jsPDF)throw Error("Pustaka PDF belum termuat. Periksa koneksi internet.");
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});const W=210,margin=15;
+ function heading(){doc.setTextColor(112,29,50);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("PEMANTAUAN SITUASI POLITIK",W/2,17,{align:"center"});doc.text("KOTA MAKASSAR",W/2,24,{align:"center"});doc.setFontSize(11);doc.text("LAPORAN ANALISIS DAN EVALUASI",W/2,31,{align:"center"});doc.setFontSize(9);doc.text("PERIODE "+period.label.toUpperCase(),W/2,37,{align:"center"});doc.setDrawColor(112,29,50);doc.setLineWidth(.8);doc.line(margin,42,W-margin,42);doc.setTextColor(70,60,63);doc.setFontSize(8);doc.text("BADAN KESATUAN BANGSA DAN POLITIK KOTA MAKASSAR",W/2,47,{align:"center"});}
+ heading();let y=56;
+ function section(title,body){if(y>260){doc.addPage();heading();y=56}doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(112,29,50);doc.text(title,margin,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(45,40,42);const lines=doc.splitTextToSize(body,W-margin*2);doc.text(lines,margin,y);y+=lines.length*4.5+7;}
+ section("I. RINGKASAN EKSEKUTIF",$("ringkasan").textContent);
+ section("II. GAMBARAN UMUM AKTIVITAS","Pembukaan halaman baca: "+fmt(tally("reader_open"))+" | Klik katalog: "+fmt(tally("catalog_click"))+" | Penggunaan tombol berbagi: "+fmt(tally("share_click"))+" | Total aktivitas: "+fmt(events.length)+".");
+ section("III. PERKEMBANGAN AKTIVITAS",$("trendInsight").textContent);
+ if(chart){const img=chart.toBase64Image();if(y>190){doc.addPage();heading();y=56}doc.addImage(img,"PNG",margin,y,W-margin*2,58);y+=65}
+ if(y>220){doc.addPage();heading();y=56}
+ doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(112,29,50);doc.text("IV. ANALISIS KINERJA PUBLIKASI PER EDISI",margin,y);y+=4;
+ doc.autoTable({startY:y,head:[["Edisi Majalah","Baca","Katalog","Bagikan","Total"]],body:exportRows().slice(1).map(r=>[r[0],r[1],r[2],r[3],r[4]]),styles:{fontSize:7,cellPadding:2},headStyles:{fillColor:[112,29,50]},margin:{left:margin,right:margin}});y=doc.lastAutoTable.finalY+9;
+ if(y>245){doc.addPage();heading();y=56}
+ section("V. DISTRIBUSI GEOGRAFIS","Provinsi: "+groupBy("province").slice(0,8).map(x=>x[0]+" ("+x[1]+")").join("; ")+"\nKabupaten/Kota: "+groupBy("city").slice(0,8).map(x=>x[0]+" ("+x[1]+")").join("; "));
+ const qual=[...$("analisisKualitatif").querySelectorAll("p")].map(p=>p.textContent).join("\n\n");section("VI. ANALISIS KUALITATIF DAN INTERPRETASI FENOMENA",qual);
+ section("VII. KESIMPULAN DAN REKOMENDASI",$("kesimpulan").innerText);
+ section("VIII. METODOLOGI DAN KETERBATASAN","Pendekatan deskriptif kuantitatif dan interpretasi kualitatif. Event mencatat aktivitas, bukan pembaca unik atau durasi membaca. Lokasi merupakan estimasi berbasis IP. Penggunaan tombol berbagi tidak memastikan pesan terkirim. Interpretasi merupakan indikasi awal, bukan bukti hubungan sebab-akibat.");
+ const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text("Halaman "+i+" dari "+pages,W-margin,289,{align:"right"});}
+ doc.save("Laporan-Analisis-Evaluasi-Pemantauan-Politik-Makassar-"+period.label.replace(/[^a-z0-9]+/gi,"-")+".pdf");
+}
+async function run(){try{period=getPeriod();await loadAll()}catch(e){$("status").textContent="Gagal memuat laporan: "+e.message}}
+async function start(){
+ if(!sb){$("status").textContent="Koneksi Supabase tidak tersedia.";return}
+ const {data:sess,error}=await sb.auth.getSession();if(error||!sess.session?.user){location.replace("admin.html");return}
+ const {data:profile,error:pe}=await sb.from("profiles").select("role,is_active").eq("id",sess.session.user.id).single();
+ if(pe||!profile||!profile.is_active||!["super_admin","admin","operator"].includes(profile.role)){await sb.auth.signOut();location.replace("admin.html");return}
+ initFilters();$("terapkan").onclick=run;$("refresh").onclick=run;$("excel").onclick=()=>{try{exportExcel()}catch(e){$("status").textContent=e.message}};$("pdf").onclick=()=>{try{exportPDF()}catch(e){$("status").textContent=e.message}};await run();
+}
+start();
+})();
+</script>
+</body></html>
