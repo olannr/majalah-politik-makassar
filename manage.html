@@ -705,8 +705,8 @@
       tampilkanPesan("Tahun harus antara 2000 dan 2100.", false);
       return;
     }
-    if (filePDF && filePDF.size > 50 * 1024 * 1024) {
-      tampilkanPesan("Ukuran PDF melebihi batas 50 MB.", false);
+    if (filePDF && filePDF.size > 25 * 1024 * 1024) {
+      tampilkanPesan("Ukuran PDF melebihi batas maksimal 25 MB.", false);
       return;
     }
     if (filePDF && filePDF.type !== "application/pdf" &&
@@ -719,7 +719,7 @@
       return;
     }
     if (fileSampul && fileSampul.size > 5 * 1024 * 1024) {
-      tampilkanPesan("Ukuran gambar sampul maksimal 5 MB sebelum dikompres.", false);
+      tampilkanPesan("Ukuran file sumber sampul maksimal 5 MB sebelum dikompres menjadi maksimal 500 KB.", false);
       return;
     }
 
