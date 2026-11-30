@@ -64,6 +64,32 @@
       margin-bottom: 20px;
     }
 
+    .search-tools {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 150px 130px;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+
+    .search-tools input,
+    .search-tools select {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #d8cdd1;
+      border-radius: 8px;
+      background: #fff;
+      color: #30282b;
+      font: 13px Arial, sans-serif;
+    }
+
+    .search-tools input:focus,
+    .search-tools select:focus {
+      outline: 2px solid rgba(112,29,50,.16);
+      border-color: #701d32;
+    }
+
     .filter {
       padding: 11px 15px;
       border: 1px solid #ddd;
@@ -244,6 +270,16 @@
       font-size: 12px;
     }
 
+    @media(max-width: 600px) {
+      .search-tools {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .search-tools input {
+        grid-column: 1 / -1;
+      }
+    }
+
     @media(max-width: 500px) {
       header h2 { font-size: 15px; }
       h1 { font-size: 21px; }
@@ -314,6 +350,20 @@
     </form>
   </div>
 
+  <div class="search-tools" role="search" aria-label="Pencarian majalah admin">
+    <input id="admin-cari" type="search" placeholder="Cari judul atau deskripsi..." aria-label="Cari judul atau deskripsi majalah">
+    <select id="admin-bulan" aria-label="Filter bulan">
+      <option value="">Semua Bulan</option>
+      <option>Januari</option><option>Februari</option><option>Maret</option>
+      <option>April</option><option>Mei</option><option>Juni</option>
+      <option>Juli</option><option>Agustus</option><option>September</option>
+      <option>Oktober</option><option>November</option><option>Desember</option>
+    </select>
+    <select id="admin-tahun" aria-label="Filter tahun">
+      <option value="">Semua Tahun</option>
+    </select>
+  </div>
+
   <div class="toolbar">
     <button class="filter active" data-filter="all">Semua Majalah</button>
     <button class="filter" data-filter="draft">Draf</button>
@@ -347,6 +397,9 @@
   let semuaMajalah = [];
   let filterAktif = "all";
   let adminSiap = false;
+  const inputCari = document.getElementById("admin-cari");
+  const filterBulan = document.getElementById("admin-bulan");
+  const filterTahun = document.getElementById("admin-tahun");
 
   function tampilkanPesan(teks, berhasil) {
     pesanBox.textContent = teks;
@@ -438,20 +491,43 @@
       document.createTextNode(" sudah terbit")
     );
 
+    isiPilihanTahun();
     tampilkanDaftar();
+  }
+
+  function isiPilihanTahun() {
+    const tahunTerpilih = filterTahun.value;
+    const tahunUnik = [...new Set(semuaMajalah.map(m => String(m.year)).filter(Boolean))]
+      .sort((a, b) => Number(b) - Number(a));
+    filterTahun.replaceChildren(new Option("Semua Tahun", ""));
+    tahunUnik.forEach(tahun => filterTahun.add(new Option(tahun, tahun)));
+    if (tahunUnik.includes(tahunTerpilih)) filterTahun.value = tahunTerpilih;
   }
 
   function tampilkanDaftar() {
     daftar.replaceChildren();
     daftar.className = "magazine-list";
 
-    const hasil = semuaMajalah.filter(m =>
-      filterAktif === "all" || m.status === filterAktif
-    );
+    const kataKunci = inputCari.value.trim().toLocaleLowerCase("id");
+    const bulanDipilih = filterBulan.value.toLocaleLowerCase("id");
+    const tahunDipilih = filterTahun.value;
+
+    const hasil = semuaMajalah.filter(m => {
+      const cocokStatus = filterAktif === "all" || m.status === filterAktif;
+      const teks = [m.title || "", m.description || "", m.month || "", m.year || ""]
+        .join(" ").toLocaleLowerCase("id");
+      const cocokKata = !kataKunci || teks.includes(kataKunci);
+      const cocokBulan = !bulanDipilih ||
+        String(m.month).toLocaleLowerCase("id") === bulanDipilih;
+      const cocokTahun = !tahunDipilih || String(m.year) === tahunDipilih;
+      return cocokStatus && cocokKata && cocokBulan && cocokTahun;
+    });
 
     if (hasil.length === 0) {
       daftar.className = "empty";
-      daftar.textContent = "Belum ada majalah pada kategori ini.";
+      daftar.textContent = kataKunci || bulanDipilih || tahunDipilih
+        ? "Majalah yang Anda cari tidak ditemukan."
+        : "Belum ada majalah pada kategori ini.";
       return;
     }
 
@@ -841,6 +917,10 @@
       await muatMajalah();
     }
   }
+
+  inputCari.addEventListener("input", tampilkanDaftar);
+  filterBulan.addEventListener("change", tampilkanDaftar);
+  filterTahun.addEventListener("change", tampilkanDaftar);
 
   document.querySelectorAll(".filter").forEach(tombol => {
     tombol.addEventListener("click", function () {
