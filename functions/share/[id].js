@@ -40,7 +40,7 @@ export async function onRequest(context) {
 
     const response = await fetch(endpoint.toString(), {
       headers: {
-        apikey: SUPABASE_ANON_KEY,
+        apikey: SUPABASE_ANON_JWT,
         Authorization: "Bearer " + SUPABASE_ANON_JWT,
       }
     });
@@ -91,7 +91,7 @@ ${imageMeta}
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
-      "cache-control": "public, max-age=300, s-maxage=300",
+      "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
       "x-content-type-options": "nosniff"
     }
   });
