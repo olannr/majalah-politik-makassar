@@ -60,7 +60,8 @@ export async function onRequest(context) {
     // Keep a useful generic preview and still open the reader if the API is temporarily unavailable.
   }
 
-  const shareUrl = new URL("/share/" + encodeURIComponent(id), request.url).toString();
+  // Pertahankan query string agar tautan versi baru dapat melewati cache preview WhatsApp.
+  const shareUrl = new URL(request.url).toString();
   const imageMeta = image ? `\n<meta property="og:image" content="${escapeHtml(image)}">\n<meta property="og:image:secure_url" content="${escapeHtml(image)}">\n<meta property="og:image:alt" content="Sampul ${escapeHtml(title)}">\n<meta name="twitter:image" content="${escapeHtml(image)}">` : "";
   const html = `<!doctype html>
 <html lang="id">
