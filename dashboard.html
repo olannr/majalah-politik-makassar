@@ -720,7 +720,7 @@
 
     if (error) throw error;
 
-    jumlahMajalah.textContent = data.length;
+    if (jumlahMajalah) jumlahMajalah.textContent = data.length;
 
     daftarMajalah.className = "magazine-list";
 
