@@ -360,7 +360,7 @@
 
     <div class="brand">
       <h2>E-MAJALAH POLITIK MAKASSAR</h2>
-      <p>Panel Administrator</p>
+      <p>Panel Pengelolaan Majalah</p>
     </div>
 
     <button class="logout" id="logout">
@@ -623,7 +623,7 @@
       const { data: profil, error: profilError } =
         await supabase
           .from("profiles")
-          .select("full_name, role")
+          .select("full_name, role, is_active")
           .eq("id", user.id)
           .single();
 
@@ -639,7 +639,7 @@
         return;
       }
 
-      namaAdmin.textContent = profil.full_name;
+      namaAdmin.textContent = profil.full_name;\n      if (["admin", "super_admin"].includes(profil.role)) {\n        document.getElementById("tombol-operator").style.display = "inline-block";\n      }
 
       peranAdmin.textContent =
         profil.role === "super_admin"
