@@ -231,7 +231,7 @@
         const { data: profil, error: profilError } =
           await window.magazineSupabase
             .from("profiles")
-            .select("full_name, role")
+            .select("full_name, role, is_active")
             .eq("id", user.id)
             .single();
 
@@ -240,7 +240,7 @@
           throw new Error("Profil akun tidak ditemukan.");
         }
 
-        if (!["admin", "super_admin", "operator"].includes(profil.role)) {
+        if (!profil.is_active || !["admin", "super_admin", "operator"].includes(profil.role)) {
           await window.magazineSupabase.auth.signOut();
           throw new Error("Akun ini tidak memiliki hak akses.");
         }
