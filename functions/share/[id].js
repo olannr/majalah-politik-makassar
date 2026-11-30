@@ -50,9 +50,14 @@ export async function onRequest(context) {
       const magazine = rows && rows[0];
       if (magazine) {
         title = magazine.title || title;
-        description = magazine.description ||
-          ("Edisi " + (magazine.month || "") + " " + (magazine.year || "") +
-          " — Majalah Pemantauan Situasi Politik Makassar.");
+        const edition = [magazine.month, magazine.year].filter(Boolean).join(" ");
+        const savedDescription = String(magazine.description || "").trim();
+        // Abaikan keterangan sangat pendek/placeholder seperti "Tes Operator Upload".
+        description = savedDescription.length >= 60
+          ? savedDescription
+          : "Edisi " + (edition || "terbaru") +
+            " dari Majalah Pemantauan Situasi Politik Makassar. " +
+            "Menyajikan dokumentasi, pemantauan, dan analisis perkembangan situasi politik lokal Kota Makassar.";
         if (magazine.cover_path) image = publicCoverUrl(magazine.cover_path);
       }
     }
