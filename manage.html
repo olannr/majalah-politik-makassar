@@ -396,7 +396,7 @@
 
   let semuaMajalah = [];
   let filterAktif = "all";
-  let adminSiap = false;
+  let adminSiap = false;\n  let userAktif = null;\n  let peranAktif = null;
   const inputCari = document.getElementById("admin-cari");
   const filterBulan = document.getElementById("admin-bulan");
   const filterTahun = document.getElementById("admin-tahun");
@@ -440,7 +440,7 @@
 
     const { data: profil, error } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_active")
       .eq("id", user.id)
       .single();
 
@@ -461,7 +461,7 @@
 
     const { data, error } = await supabase
       .from("magazines")
-      .select("id, title, month, year, description, pdf_path, cover_path, status, published_at, created_at")
+      .select("id, title, month, year, description, pdf_path, cover_path, status, published_at, created_at, created_by")
       .order("created_at", { ascending: false });
 
     if (error) {
