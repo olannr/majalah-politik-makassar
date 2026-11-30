@@ -923,11 +923,12 @@ async function startReader() {
 
     document.title = majalah.title + " | Pemantauan Situasi Politik Makassar";
 
-    const shareSlug =
-      String(majalah.month).trim().toLowerCase() + "-" + majalah.year;
-    const shareUrl =
-      "https://majalah-politik-makassar.olanakuntpp.workers.dev/" +
-      encodeURIComponent(shareSlug);
+    // Tautan berbagi memakai endpoint Pages agar metadata Open Graph
+    // menampilkan sampul dan informasi edisi yang tepat di WhatsApp.
+    const shareUrl = new URL(
+      "/share/" + encodeURIComponent(String(majalah.id)),
+      window.location.origin
+    ).href;
     const shareButton = document.getElementById("share-magazine");
 
     if (shareButton) {
