@@ -137,6 +137,50 @@
       margin-top: 0;
     }
 
+    .archive-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .archive-copy { min-width: 0; }
+
+    .archive-search {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) 112px 130px;
+      gap: 10px;
+      width: min(100%, 520px);
+      align-items: center;
+    }
+
+    .archive-search input,
+    .archive-search select {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 11px;
+      border: 2px solid #16a34a;
+      border-radius: 3px;
+      background: #fff;
+      color: var(--text);
+      font: 13px Arial, sans-serif;
+      outline: none;
+    }
+
+    .archive-search input:focus,
+    .archive-search select:focus {
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(112,29,50,.10);
+    }
+
+    .search-result-count {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
     .magazine-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -284,6 +328,24 @@
         font-size: 25px;
       }
 
+      .archive-heading {
+        display: block;
+      }
+
+      .archive-search {
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr) 1fr 1fr;
+        margin-top: 18px;
+        gap: 7px;
+      }
+
+      .archive-search input,
+      .archive-search select {
+        height: 40px;
+        font-size: 12px;
+        padding: 0 7px;
+      }
+
       nav {
         gap: 16px;
       }
@@ -356,17 +418,37 @@
   <!-- ARSIP MAJALAH -->
   <main id="arsip">
 
-    <div class="section-label">
-      Publikasi dan Dokumentasi
+    <div class="archive-heading">
+      <div class="archive-copy">
+        <div class="section-label">
+          Publikasi dan Dokumentasi
+        </div>
+
+        <h2 class="section-title">
+          Arsip Majalah
+        </h2>
+
+        <p class="section-desc">
+          Telusuri berbagai edisi Majalah Pemantauan Situasi Politik Makassar.
+        </p>
+      </div>
+
+      <div class="archive-search" role="search" aria-label="Pencarian arsip majalah">
+        <input id="cari-majalah" type="search" placeholder="Cari judul atau deskripsi..." aria-label="Cari judul atau deskripsi majalah">
+        <select id="filter-bulan" aria-label="Filter bulan">
+          <option value="">Semua Bulan</option>
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+        <select id="filter-tahun" aria-label="Filter tahun">
+          <option value="">Semua Tahun</option>
+        </select>
+      </div>
     </div>
 
-    <h2 class="section-title">
-      Arsip Majalah
-    </h2>
-
-    <p class="section-desc">
-      Telusuri berbagai edisi Majalah Pemantauan Situasi Politik Makassar.
-    </p>
+    <div class="search-result-count" id="jumlah-hasil" aria-live="polite"></div>
 
     <div class="magazine-grid" id="daftar-majalah">
 
@@ -422,6 +504,11 @@
     "use strict";
 
     const daftar = document.getElementById("daftar-majalah");
+    const inputCari = document.getElementById("cari-majalah");
+    const filterBulan = document.getElementById("filter-bulan");
+    const filterTahun = document.getElementById("filter-tahun");
+    const jumlahHasil = document.getElementById("jumlah-hasil");
+    let semuaMajalah = [];
 
     function buatElemen(tag, teks, className) {
       const el = document.createElement(tag);
@@ -595,6 +682,52 @@
 
     }
 
+    function tampilkanHasil() {
+      const kataKunci = inputCari.value.trim().toLocaleLowerCase("id");
+      const bulanDipilih = filterBulan.value.toLocaleLowerCase("id");
+      const tahunDipilih = filterTahun.value;
+
+      const hasil = semuaMajalah.filter(majalah => {
+        const teks = [
+          majalah.title || "",
+          majalah.description || "",
+          majalah.month || "",
+          majalah.year || ""
+        ].join(" ").toLocaleLowerCase("id");
+
+        const cocokKata = !kataKunci || teks.includes(kataKunci);
+        const cocokBulan = !bulanDipilih ||
+          String(majalah.month).toLocaleLowerCase("id") === bulanDipilih;
+        const cocokTahun = !tahunDipilih ||
+          String(majalah.year) === tahunDipilih;
+
+        return cocokKata && cocokBulan && cocokTahun;
+      });
+
+      daftar.replaceChildren();
+
+      if (hasil.length === 0) {
+        tampilkanPesan("Majalah yang Anda cari tidak ditemukan.");
+      } else {
+        hasil.forEach(majalah => daftar.appendChild(buatKartu(majalah, window.magazineSupabase)));
+      }
+
+      jumlahHasil.textContent = kataKunci || bulanDipilih || tahunDipilih
+        ? "Menampilkan " + hasil.length + " dari " + semuaMajalah.length + " edisi."
+        : "Menampilkan " + semuaMajalah.length + " edisi majalah.";
+    }
+
+    function isiPilihanTahun() {
+      const tahunUnik = [...new Set(semuaMajalah.map(m => String(m.year)).filter(Boolean))]
+        .sort((a, b) => Number(b) - Number(a));
+      filterTahun.replaceChildren(new Option("Semua Tahun", ""));
+      tahunUnik.forEach(tahun => filterTahun.add(new Option(tahun, tahun)));
+    }
+
+    inputCari.addEventListener("input", tampilkanHasil);
+    filterBulan.addEventListener("change", tampilkanHasil);
+    filterTahun.addEventListener("change", tampilkanHasil);
+
     async function muatMajalah() {
 
       try {
@@ -615,7 +748,8 @@
 
         if (error) throw error;
 
-        daftar.replaceChildren();
+        semuaMajalah = data || [];
+        isiPilihanTahun();
 
         if (!data || data.length === 0) {
 
@@ -626,13 +760,7 @@
           return;
         }
 
-        data.forEach(function (majalah) {
-
-          daftar.appendChild(
-            buatKartu(majalah, supabase)
-          );
-
-        });
+        tampilkanHasil();
 
       } catch (error) {
 
