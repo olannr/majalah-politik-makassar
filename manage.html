@@ -444,14 +444,16 @@
       .eq("id", user.id)
       .single();
 
-    if (error || !profil ||
-        !["admin", "super_admin"].includes(profil.role)) {
+    if (error || !profil || !profil.is_active ||
+        !["admin", "super_admin", "operator"].includes(profil.role)) {
       await supabase.auth.signOut();
       window.location.replace("admin.html");
       return;
     }
 
     adminSiap = true;
+    userAktif = user;
+    peranAktif = profil.role;
     await muatMajalah();
   }
 
@@ -574,18 +576,21 @@
         .getPublicUrl(majalah.pdf_path).data.publicUrl;
 
       const aksi = elemen("div", undefined, "actions");
+      const bolehKelola = ["admin", "super_admin"].includes(peranAktif) || majalah.created_by === userAktif?.id;
 
-      aksi.appendChild(
-        buatTombol("✎ EDIT", "btn-light", () => bukaEditMajalah(majalah))
-      );
+      if (bolehKelola) {
+        aksi.appendChild(
+          buatTombol("✎ EDIT", "btn-light", () => bukaEditMajalah(majalah))
+        );
+      }
 
-      if (majalah.status === "draft") {
+      if (bolehKelola && majalah.status === "draft") {
         aksi.appendChild(
           buatTombol("TERBITKAN", "btn-main", () =>
             ubahStatus(majalah, "published")
           )
         );
-      } else {
+      } else if (bolehKelola) {
         aksi.appendChild(
           buatTombol("KEMBALI KE DRAF", "btn-light", () =>
             ubahStatus(majalah, "draft")
@@ -601,11 +606,15 @@
         );
       }
 
-      aksi.appendChild(
-        buatTombol("HAPUS", "btn-delete", () =>
-          hapusMajalah(majalah)
-        )
-      );
+      if (bolehKelola) {
+        aksi.appendChild(
+          buatTombol("HAPUS", "btn-delete", () =>
+            hapusMajalah(majalah)
+          )
+        );
+      } else {
+        aksi.appendChild(elemen("span", "Hanya dapat dilihat", "meta"));
+      }
 
       kartu.appendChild(aksi);
       daftar.appendChild(kartu);
