@@ -141,6 +141,105 @@
       color: #701d32;
     }
 
+    /* DASHBOARD PENYIMPANAN */
+    .storage-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 28px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .storage-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .storage-heading h2 {
+      margin: 0;
+      color: #701d32;
+      font-size: 18px;
+    }
+
+    .storage-refresh {
+      border: 1px solid #d9cbd0;
+      border-radius: 7px;
+      background: #fff;
+      color: #701d32;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .storage-summary {
+      color: #777;
+      font-size: 13px;
+      margin: 8px 0 16px;
+      line-height: 1.5;
+    }
+
+    .storage-number {
+      color: #701d32;
+      font-size: 27px;
+      font-weight: bold;
+    }
+
+    .storage-track {
+      width: 100%;
+      height: 12px;
+      background: #eee8ea;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 9px 0 7px;
+    }
+
+    .storage-bar {
+      width: 0;
+      height: 100%;
+      background: #27834a;
+      border-radius: 20px;
+      transition: width .3s ease;
+    }
+
+    .storage-bar.warning { background: #d69e36; }
+    .storage-bar.danger { background: #b83232; }
+
+    .storage-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 17px;
+    }
+
+    .storage-item {
+      background: #f8f6f6;
+      border-radius: 8px;
+      padding: 13px;
+    }
+
+    .storage-item span {
+      display: block;
+      color: #777;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .storage-item strong {
+      color: #701d32;
+      font-size: 18px;
+    }
+
+    .storage-footnote {
+      color: #888;
+      font-size: 11px;
+      line-height: 1.5;
+      margin: 14px 0 0;
+    }
+
     /* DAFTAR MAJALAH */
     .section {
       background: white;
@@ -328,6 +427,39 @@
 
   </div>
 
+  <!-- DASHBOARD PENYIMPANAN ARSIP -->
+  <section class="storage-panel" aria-labelledby="storage-title">
+    <div class="storage-heading">
+      <h2 id="storage-title">Penyimpanan Arsip Majalah</h2>
+      <button class="storage-refresh" id="refresh-storage" type="button">↻ Perbarui</button>
+    </div>
+    <div class="storage-summary" id="storage-status">Menghitung penggunaan penyimpanan...</div>
+    <div class="storage-number" id="storage-total">--</div>
+    <div class="storage-track" aria-label="Penggunaan penyimpanan">
+      <div class="storage-bar" id="storage-bar"></div>
+    </div>
+    <div class="storage-summary" id="storage-percent">Kapasitas acuan paket Free: 1 GB</div>
+    <div class="storage-breakdown">
+      <div class="storage-item">
+        <span>File PDF</span>
+        <strong id="storage-pdf">--</strong>
+      </div>
+      <div class="storage-item">
+        <span>Sampul majalah</span>
+        <strong id="storage-covers">--</strong>
+      </div>
+      <div class="storage-item">
+        <span>Jumlah file</span>
+        <strong id="storage-count">--</strong>
+      </div>
+    </div>
+    <p class="storage-footnote">
+      Angka dihitung dari file pada bucket magazine-pdf dan magazine-covers.
+      Kapasitas 1 GB adalah acuan kuota Storage paket Free, bukan pembacaan kuota akun secara langsung.
+      File di bucket lain dan penggunaan layanan lain tidak dihitung di sini.
+    </p>
+  </section>
+
   <!-- DAFTAR MAJALAH TERBIT -->
   <section class="section">
 
@@ -358,6 +490,94 @@
   const jumlahMajalah = document.getElementById("jumlah-majalah");
   const daftarMajalah = document.getElementById("daftar-majalah");
   const notice = document.getElementById("notice");
+  const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024;
+
+  function formatUkuran(bytes) {
+    if (!Number.isFinite(bytes) || bytes < 0) return "--";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  async function hitungBucket(bucketName) {
+    let totalBytes = 0;
+    let jumlahFile = 0;
+
+    async function telusuri(folder) {
+      let offset = 0;
+      const limit = 100;
+
+      while (true) {
+        const { data, error } = await supabase.storage
+          .from(bucketName)
+          .list(folder, { limit, offset, sortBy: { column: "name", order: "asc" } });
+
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+
+        for (const item of data) {
+          const path = folder ? folder + "/" + item.name : item.name;
+          const isFolder = item.id === null && item.metadata === null;
+
+          if (isFolder) {
+            await telusuri(path);
+          } else {
+            const size = Number(item.metadata?.size);
+            if (Number.isFinite(size) && size >= 0) {
+              totalBytes += size;
+              jumlahFile++;
+            }
+          }
+        }
+
+        if (data.length < limit) break;
+        offset += limit;
+      }
+    }
+
+    await telusuri("");
+    return { totalBytes, jumlahFile };
+  }
+
+  async function muatPenyimpanan() {
+    const status = document.getElementById("storage-status");
+    const total = document.getElementById("storage-total");
+    const bar = document.getElementById("storage-bar");
+    const persen = document.getElementById("storage-percent");
+    status.textContent = "Sedang menghitung file PDF dan sampul...";
+    total.textContent = "--";
+    document.getElementById("storage-pdf").textContent = "--";
+    document.getElementById("storage-covers").textContent = "--";
+    document.getElementById("storage-count").textContent = "--";
+    bar.style.width = "0%";
+    bar.className = "storage-bar";
+
+    try {
+      const [pdf, covers] = await Promise.all([
+        hitungBucket("magazine-pdf"),
+        hitungBucket("magazine-covers")
+      ]);
+      const used = pdf.totalBytes + covers.totalBytes;
+      const percent = used / STORAGE_LIMIT_BYTES * 100;
+      total.textContent = formatUkuran(used);
+      document.getElementById("storage-pdf").textContent =
+        formatUkuran(pdf.totalBytes);
+      document.getElementById("storage-covers").textContent =
+        formatUkuran(covers.totalBytes);
+      document.getElementById("storage-count").textContent =
+        String(pdf.jumlahFile + covers.jumlahFile) + " file";
+      bar.style.width = Math.min(100, percent) + "%";
+      if (percent >= 90) bar.classList.add("danger");
+      else if (percent >= 75) bar.classList.add("warning");
+      persen.textContent = percent.toFixed(2) +
+        "% dari acuan 1 GB · Sisa perkiraan " +
+        formatUkuran(Math.max(0, STORAGE_LIMIT_BYTES - used));
+      status.textContent = "Perhitungan selesai. Terakhir diperbarui: " +
+        new Date().toLocaleString("id-ID");
+    } catch (error) {
+      status.textContent = "Penggunaan belum dapat dihitung: " + error.message;
+      persen.textContent = "Periksa izin akses Storage atau koneksi Supabase.";
+    }
+  }
 
   function tampilkanPesan(teks) {
     notice.textContent = teks;
@@ -426,7 +646,7 @@
           ? "Super Admin"
           : "Administrator";
 
-      await muatMajalah();
+      await Promise.all([muatMajalah(), muatPenyimpanan()]);
 
     } catch (error) {
 
@@ -538,6 +758,8 @@
     });
 
   }
+
+  document.getElementById("refresh-storage").addEventListener("click", muatPenyimpanan);
 
   /* LOGOUT */
   document
