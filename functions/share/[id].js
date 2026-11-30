@@ -1,5 +1,7 @@
 const SUPABASE_URL = "https://aghckttcvfxhkpkbqcfk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_0NhCzPSShbND5Qy2QYj7A_Fc-Ew3ye";
+// Legacy anon JWT digunakan sebagai Authorization bearer; publishable key tetap pada apikey.
+const SUPABASE_ANON_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnaGNrdHRjdmZ4aGtwa2JxY2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDE4MzEsImV4cCI6MjExMTUxNzgzMX0.me7L6PE6-BonISpkOP3xriPO7rx3fgR8VEAaFxALSr8";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -39,6 +41,7 @@ export async function onRequest(context) {
     const response = await fetch(endpoint.toString(), {
       headers: {
         apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_JWT,
       }
     });
 
