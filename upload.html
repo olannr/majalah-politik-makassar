@@ -573,6 +573,7 @@
           description: deskripsi || null,
           pdf_path: pdfPath,
           cover_path: coverPath,
+          created_by: adminUser.id,
           status: statusTerbit ? "published" : "draft",
           published_at: statusTerbit ? new Date().toISOString() : null
         })
