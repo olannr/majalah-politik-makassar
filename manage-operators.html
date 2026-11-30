@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manajemen Operator | E-Majalah Politik Makassar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3f4;color:#30282b;font-family:Arial,sans-serif}header{background:#701d32;color:white;padding:20px}header .wrap,main{max-width:1050px;margin:auto}header h2{margin:0;font-size:19px}header p{margin:6px 0 0;font-size:12px;opacity:.85}main{padding:25px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{color:#701d32;font-size:23px;margin:0}.btn{border:0;border-radius:7px;padding:11px 15px;cursor:pointer;font-weight:bold}.primary{background:#701d32;color:#fff}.light{background:#fff;color:#701d32;border:1px solid #decfd4}.panel{background:#fff;border-radius:12px;padding:18px;margin-top:20px;box-shadow:0 3px 12px #00000008}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #eee;vertical-align:middle}th{color:#701d32;background:#faf8f9}.status{font-weight:bold}.active{color:#217a42}.inactive{color:#ad3333}.muted{color:#888}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:11px;padding:8px}.notice{display:none;margin-top:15px;padding:12px;border-radius:8px;background:#f8eeee;color:#701d32;font-size:13px;line-height:1.5}.modal{display:none;position:fixed;inset:0;background:#0007;z-index:5;place-items:center;padding:16px}.modal.open{display:grid}.dialog{width:100%;max-width:430px;background:white;border-radius:12px;padding:22px}.dialog h2{color:#701d32;margin-top:0}.dialog label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px}.dialog input{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font-size:15px}.dialog-actions{display:flex;gap:8px;margin-top:18px}.dialog-actions button{flex:1}footer{text-align:center;padding:25px;color:#999;font-size:12px}
+@media(max-width:650px){.table-wrap{overflow-x:auto}table{min-width:700px}}
+</style></head><body>
+<header><div class="wrap"><h2>E-MAJALAH POLITIK MAKASSAR</h2><p>Panel Administrator · Manajemen Operator</p></div></header>
+<main><div class="top"><h1>Manajemen Operator</h1><div><a href="dashboard.html"><button class="btn light">← Dashboard</button></a> <button class="btn primary" id="tambah">+ Tambah Operator</button></div></div>
+<div class="notice" id="notice"></div>
+<section class="panel"><p class="muted" style="font-size:13px;margin-top:0">Admin dapat mengundang operator melalui email, melihat waktu login terakhir, serta mengaktifkan atau menonaktifkan akun.</p>
+<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Email</th><th>Status</th><th>Login Terakhir</th><th>Aksi</th></tr></thead><tbody id="rows"><tr><td colspan="5">Memuat data operator...</td></tr></tbody></table></div></section></main>
+<footer>© 2026 E-Majalah Politik Makassar</footer>
+<div class="modal" id="modal"><form class="dialog" id="form"><h2>Tambah Operator</h2><p class="muted" style="font-size:13px">Undangan aktivasi akan dikirim ke alamat email operator.</p>
+<label for="nama">Nama lengkap</label><input id="nama" maxlength="120" required>
+<label for="email">Alamat email</label><input id="email" type="email" maxlength="254" required>
+<div class="dialog-actions"><button type="button" class="btn light" id="batal">Batal</button><button type="submit" class="btn primary" id="kirim">Kirim Undangan</button></div></form></div>
+<script>
+(function(){
+const sb=window.magazineSupabase,rows=document.getElementById("rows"),notice=document.getElementById("notice"),modal=document.getElementById("modal");
+function pesan(t,ok=false){notice.style.display="block";notice.textContent=t;notice.style.background=ok?"#e5f5e9":"#f8eeee";notice.style.color=ok?"#176b2c":"#701d32";}
+function waktu(v){if(!v)return "Belum pernah login";const d=new Date(v);return isNaN(d)?"—":d.toLocaleString("id-ID");}
+async function invoke(body){const {data,error}=await sb.functions.invoke("manage-operators",{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data;}
+async function cekAdmin(){const {data:s}=await sb.auth.getSession();if(!s.session){location.replace("admin.html");return false;}
+const {data:p,error}=await sb.from("profiles").select("role,is_active").eq("id",s.session.user.id).single();
+if(error||!p||!p.is_active||!["admin","super_admin"].includes(p.role)){await sb.auth.signOut();location.replace("admin.html");return false;}return true;}
+async function load(){rows.innerHTML='<tr><td colspan="5">Memuat data operator...</td></tr>';try{const d=await invoke({action:"list"});rows.replaceChildren();if(!d.operators.length){rows.innerHTML='<tr><td colspan="5">Belum ada akun operator.</td></tr>';return;}
+d.operators.forEach(o=>{const tr=document.createElement("tr");const vals=[o.full_name,o.email,o.is_active?"Aktif":"Nonaktif",waktu(o.last_sign_in_at)];vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===2){td.className="status "+(o.is_active?"active":"inactive");}tr.appendChild(td);});
+const td=document.createElement("td"),wrap=document.createElement("div");wrap.className="actions";const b=document.createElement("button");b.className="btn "+(o.is_active?"light":"primary");b.textContent=o.is_active?"Nonaktifkan":"Aktifkan";b.addEventListener("click",async()=>{if(!confirm((o.is_active?"Nonaktifkan":"Aktifkan")+" akun "+o.full_name+"?"))return;try{await invoke({action:"set_active",user_id:o.id,is_active:!o.is_active});pesan("Status akun berhasil diperbarui.",true);await load();}catch(e){pesan("Gagal mengubah status: "+e.message);}});wrap.appendChild(b);td.appendChild(wrap);tr.appendChild(td);rows.appendChild(tr);});
+}catch(e){rows.innerHTML='<tr><td colspan="5">Data operator gagal dimuat.</td></tr>';pesan("Gagal memuat operator: "+e.message);}}
+document.getElementById("tambah").onclick=()=>{document.getElementById("form").reset();modal.classList.add("open");};
+document.getElementById("batal").onclick=()=>modal.classList.remove("open");
+modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open");});
+document.getElementById("form").addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("kirim");b.disabled=true;b.textContent="Mengirim...";try{const d=await invoke({action:"create",full_name:document.getElementById("nama").value,email:document.getElementById("email").value});modal.classList.remove("open");pesan(d.message||"Undangan berhasil dikirim.",true);await load();}catch(err){pesan("Gagal membuat akun: "+err.message);}finally{b.disabled=false;b.textContent="Kirim Undangan";}});
+(async()=>{if(!sb){pesan("Koneksi Supabase tidak tersedia.");return;}if(await cekAdmin())await load();})();
+})();
+</script></body></html>
