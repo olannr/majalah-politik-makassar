@@ -415,6 +415,35 @@
 
   </div>
 
+
+  <!-- STATISTIK PEMBACA MAJALAH -->
+  <section class="section" id="analytics-panel" style="margin-bottom:22px">
+    <h2>Statistik Pembaca Majalah</h2>
+    <p style="color:#777;font-size:13px;margin-top:-8px">Jumlah aktivitas membaca, klik, dan bagikan serta perkiraan wilayah asal pembaca.</p>
+    <div id="analytics-status" class="storage-summary">Memuat statistik...</div>
+    <div class="stats">
+      <div class="stat-card"><span>Dibaca</span><strong id="analytics-reads">0</strong></div>
+      <div class="stat-card"><span>Diklik dari Katalog</span><strong id="analytics-clicks">0</strong></div>
+      <div class="stat-card"><span>Dibagikan</span><strong id="analytics-shares">0</strong></div>
+    </div>
+    <div class="storage-breakdown">
+      <div class="storage-item"><strong>Asal Negara</strong><div id="analytics-countries" class="storage-summary">Belum ada data.</div></div>
+      <div class="storage-item"><strong>Asal Provinsi</strong><div id="analytics-provinces" class="storage-summary">Belum ada data.</div></div>
+      <div class="storage-item"><strong>Asal Kabupaten/Kota</strong><div id="analytics-cities" class="storage-summary">Belum ada data.</div></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:18px">
+      <h3 style="color:#701d32;font-size:16px">Statistik per Edisi</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f8f6f6;text-align:left">
+          <th style="padding:10px">Edisi Majalah</th><th style="padding:10px">Dibaca</th><th style="padding:10px">Diklik</th><th style="padding:10px">Dibagikan</th>
+        </tr></thead>
+        <tbody id="analytics-magazines"><tr><td colspan="4" style="padding:10px">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+    <button class="storage-refresh" id="refresh-analytics" type="button">Perbarui Statistik</button>
+    <p class="storage-footnote">Lokasi merupakan perkiraan berdasarkan alamat IP, bukan GPS atau alamat pasti. VPN dan jaringan seluler dapat memengaruhi ketepatan lokasi. Statistik bagikan menghitung penggunaan tombol bagikan, bukan memastikan pesan terkirim.</p>
+  </section>
+
   <!-- DAFTAR MAJALAH TERBIT -->
   <section class="section">
 
