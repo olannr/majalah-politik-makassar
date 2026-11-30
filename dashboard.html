@@ -416,6 +416,26 @@
   </div>
 
 
+
+  <!-- PEMANTAUAN STORAGE -->
+  <section class="storage-panel" id="storage-panel">
+    <div class="storage-heading">
+      <h2>Pemakaian Storage</h2>
+      <button class="storage-refresh" id="refresh-storage" type="button">Perbarui Storage</button>
+    </div>
+    <p class="storage-summary">Ringkasan ukuran seluruh file majalah dan sampul yang tersimpan pada Supabase Storage.</p>
+    <div class="storage-number" id="storage-total">--</div>
+    <div class="storage-track"><div class="storage-bar" id="storage-bar"></div></div>
+    <div class="storage-summary" id="storage-percent">Menghitung penggunaan dari acuan 1 GB...</div>
+    <div class="storage-breakdown">
+      <div class="storage-item"><span>File PDF Majalah</span><strong id="storage-pdf">--</strong></div>
+      <div class="storage-item"><span>File Sampul</span><strong id="storage-covers">--</strong></div>
+      <div class="storage-item"><span>Jumlah File</span><strong id="storage-count">--</strong></div>
+    </div>
+    <p class="storage-footnote" id="storage-status">Menunggu perhitungan storage...</p>
+    <p class="storage-footnote">Angka ini menghitung file pada bucket magazine-pdf dan magazine-covers. Persentase menggunakan acuan 1 GB seperti tampilan sebelumnya, bukan pembacaan kuota tagihan/limit paket secara langsung.</p>
+  </section>
+
   <!-- STATISTIK PEMBACA MAJALAH -->
   <section class="section" id="analytics-panel" style="margin-bottom:22px">
     <h2>Statistik Pembaca Majalah</h2>
@@ -633,7 +653,7 @@
           ? "Super Admin"
           : "Administrator";
 
-      await Promise.all([muatMajalah(), muatAnalitik()]);
+      await Promise.all([muatMajalah(), muatAnalitik(), muatPenyimpanan()]);
 
     } catch (error) {
 
@@ -837,6 +857,7 @@
   }
 
   document.getElementById("refresh-analytics").addEventListener("click", muatAnalitik);
+  document.getElementById("refresh-storage").addEventListener("click", muatPenyimpanan);
 
   /* LOGOUT */
   document
