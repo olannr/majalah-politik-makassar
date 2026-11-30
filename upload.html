@@ -415,8 +415,8 @@
       .eq("id", adminUser.id)
       .single();
 
-    if (error || !profil ||
-        !["admin", "super_admin"].includes(profil.role)) {
+    if (error || !profil || !profil.is_active ||
+        !["admin", "super_admin", "operator"].includes(profil.role)) {
       await supabase.auth.signOut();
       window.location.replace("admin.html");
       return;
