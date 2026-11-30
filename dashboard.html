@@ -412,6 +412,12 @@
       Hak akses:
       <span id="peran-admin">Memeriksa...</span>
     </div>
+    <div style="font-size:13px;color:#777;margin-top:10px">
+      Email Login Akun:
+      <strong id="email-admin" style="color:#701d32;overflow-wrap:anywhere">Memuat...</strong>
+      <button type="button" id="salin-email-admin" style="width:auto;margin-left:8px;padding:6px 10px;border:1px solid #d9cbd0;border-radius:6px;background:#fff;color:#701d32;font-size:12px;cursor:pointer">Salin</button>
+      <span id="status-salin-email" aria-live="polite" style="margin-left:6px;font-size:12px"></span>
+    </div>
 
   </div>
 
@@ -644,6 +650,21 @@
       }
 
       namaAdmin.textContent = profil.full_name;
+      const emailAdmin = document.getElementById("email-admin");
+      const statusSalinEmail = document.getElementById("status-salin-email");
+      emailAdmin.textContent = user.email || "Email tidak tersedia";
+      document.getElementById("salin-email-admin").addEventListener("click", async function () {
+        if (!user.email) {
+          statusSalinEmail.textContent = "Email tidak tersedia";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(user.email);
+          statusSalinEmail.textContent = "Email berhasil disalin";
+        } catch (_) {
+          statusSalinEmail.textContent = "Salin manual alamat email di atas";
+        }
+      });
       if (["admin", "super_admin"].includes(profil.role)) {
         document.getElementById("tombol-operator").style.display = "inline-block";
       }
