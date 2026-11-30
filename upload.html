@@ -411,7 +411,7 @@
 
     const { data: profil, error } = await supabase
       .from("profiles")
-      .select("full_name, role")
+      .select("full_name, role, is_active")
       .eq("id", adminUser.id)
       .single();
 
