@@ -151,7 +151,7 @@
     <form id="form-login">
 
       <div class="form-group">
-        <label for="email">Email Administrator</label>
+        <label for="email">Email Admin / Operator</label>
         <input
           type="email"
           id="email"
@@ -173,7 +173,7 @@
       </div>
 
       <button type="submit" id="tombol-login">
-        LOGIN ADMIN
+        LOGIN
       </button>
 
       <div id="pesan"></div>
@@ -237,12 +237,12 @@
 
         if (profilError || !profil) {
           await window.magazineSupabase.auth.signOut();
-          throw new Error("Profil administrator tidak ditemukan.");
+          throw new Error("Profil akun tidak ditemukan.");
         }
 
-        if (!["admin", "super_admin"].includes(profil.role)) {
+        if (!["admin", "super_admin", "operator"].includes(profil.role)) {
           await window.magazineSupabase.auth.signOut();
-          throw new Error("Akun ini tidak memiliki hak akses administrator.");
+          throw new Error("Akun ini tidak memiliki hak akses.");
         }
 
 tampilkanPesan(
