@@ -1107,8 +1107,17 @@
     const latestTrack = document.getElementById("latest-track");
     const latestPrev = document.getElementById("latest-prev");
     const latestNext = document.getElementById("latest-next");
-    if (latestPrev && latestTrack) latestPrev.addEventListener("click", () => latestTrack.scrollBy({left:-latestTrack.clientWidth * .8,behavior:"smooth"}));
-    if (latestNext && latestTrack) latestNext.addEventListener("click", () => latestTrack.scrollBy({left:latestTrack.clientWidth * .8,behavior:"smooth"}));
+    function geserSatuSampul(arah) {
+      if (!latestTrack) return;
+      const kartuPertama = latestTrack.querySelector(".latest-card");
+      if (!kartuPertama) return;
+      const gayaTrack = window.getComputedStyle(latestTrack);
+      const jarak = parseFloat(gayaTrack.columnGap || gayaTrack.gap) || 0;
+      const lebarSatuKartu = kartuPertama.getBoundingClientRect().width + jarak;
+      latestTrack.scrollBy({left:arah * lebarSatuKartu,behavior:"smooth"});
+    }
+    if (latestPrev && latestTrack) latestPrev.addEventListener("click", () => geserSatuSampul(-1));
+    if (latestNext && latestTrack) latestNext.addEventListener("click", () => geserSatuSampul(1));
 
     function tampilkanHasil() {
       const kataKunci = inputCari.value.trim().toLocaleLowerCase("id");
