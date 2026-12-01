@@ -697,6 +697,51 @@
     }
 
 
+    /* CAROUSEL FIXED CONTENT HEIGHT */
+    .latest-layout { align-items:stretch; }
+    .latest-intro {
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-self:stretch;
+    }
+    .latest-intro h3 {
+      display:-webkit-box;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:2;
+      line-clamp:2;
+      overflow:hidden;
+      min-height:2.24em;
+      max-height:2.24em;
+    }
+    .latest-intro p {
+      display:-webkit-box;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:4;
+      line-clamp:4;
+      overflow:hidden;
+      min-height:7em;
+      max-height:7em;
+      margin-bottom:18px;
+      overflow-wrap:anywhere;
+    }
+    .latest-intro h3,
+    .latest-intro p { flex-shrink:0; }
+    @media(max-width:760px) {
+      .latest-intro h3 {
+        min-height:2.24em;
+        max-height:2.24em;
+      }
+      .latest-intro p {
+        -webkit-line-clamp:3;
+        line-clamp:3;
+        min-height:5.25em;
+        max-height:5.25em;
+        margin-bottom:8px;
+      }
+    }
+
     /* CAROUSEL DARK EDITORIAL THEME */
     .latest-section {
       background: linear-gradient(125deg, #28121b 0%, #401725 58%, #512033 100%);
