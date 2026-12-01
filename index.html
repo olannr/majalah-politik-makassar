@@ -520,7 +520,7 @@
     .latest-intro p {font-size:13px;line-height:1.75;color:var(--muted);margin:0 0 18px;}
     .latest-vault-link {display:inline-block;color:var(--maroon);font-size:11px;font-weight:800;letter-spacing:.5px;text-decoration:none;border-bottom:1px solid #c9aab3;padding-bottom:4px;}
     .latest-carousel {min-width:0;position:relative;}
-    .latest-track {display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:5px 3px 15px;scrollbar-width:thin;scrollbar-color:#c8aab2 transparent;-webkit-overflow-scrolling:touch;}
+    .latest-track {display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:5px max(3px,calc((100% - clamp(155px,22vw,220px))/2)) 15px;scroll-padding-inline:max(3px,calc((100% - clamp(155px,22vw,220px))/2));scrollbar-width:thin;scrollbar-color:#c8aab2 transparent;-webkit-overflow-scrolling:touch;}
     .latest-track::-webkit-scrollbar {height:5px;}
     .latest-track::-webkit-scrollbar-thumb {background:#c8aab2;border-radius:10px;}
     .latest-card {flex:0 0 clamp(155px,22vw,220px);scroll-snap-align:start;text-decoration:none;color:inherit;display:block;}
@@ -543,6 +543,7 @@
       .latest-intro p {font-size:12px;margin-bottom:8px;max-width:560px;}
       .latest-vault-link {font-size:10px;}
       .latest-card {flex-basis:clamp(145px,43vw,190px);}
+      .latest-track {padding-left:max(3px,calc((100% - clamp(145px,43vw,190px))/2));padding-right:max(3px,calc((100% - clamp(145px,43vw,190px))/2));scroll-padding-inline:max(3px,calc((100% - clamp(145px,43vw,190px))/2));}
       .latest-cover-wrap {border-width:4px;}
       .latest-controls {display:none;}
     }
