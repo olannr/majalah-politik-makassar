@@ -1109,12 +1109,21 @@
     const latestNext = document.getElementById("latest-next");
     function geserSatuSampul(arah) {
       if (!latestTrack) return;
-      const kartuPertama = latestTrack.querySelector(".latest-card");
-      if (!kartuPertama) return;
-      const gayaTrack = window.getComputedStyle(latestTrack);
-      const jarak = parseFloat(gayaTrack.columnGap || gayaTrack.gap) || 0;
-      const lebarSatuKartu = kartuPertama.getBoundingClientRect().width + jarak;
-      latestTrack.scrollBy({left:arah * lebarSatuKartu,behavior:"smooth"});
+      const daftarKartu = Array.from(latestTrack.querySelectorAll(".latest-card"));
+      if (!daftarKartu.length) return;
+      const tengahTrack = latestTrack.getBoundingClientRect().left + latestTrack.clientWidth / 2;
+      let indeksAktif = 0;
+      let jarakTerdekat = Infinity;
+      daftarKartu.forEach((kartu, indeks) => {
+        const kotak = kartu.getBoundingClientRect();
+        const jarak = Math.abs((kotak.left + kotak.width / 2) - tengahTrack);
+        if (jarak < jarakTerdekat) {
+          jarakTerdekat = jarak;
+          indeksAktif = indeks;
+        }
+      });
+      const indeksTujuan = Math.max(0, Math.min(daftarKartu.length - 1, indeksAktif + arah));
+      daftarKartu[indeksTujuan].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
     }
     if (latestPrev && latestTrack) latestPrev.addEventListener("click", () => geserSatuSampul(-1));
     if (latestNext && latestTrack) latestNext.addEventListener("click", () => geserSatuSampul(1));
