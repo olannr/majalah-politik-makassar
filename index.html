@@ -412,6 +412,9 @@
       display:flex; align-items:center; justify-content:space-between; gap:24px;
       border-bottom:1px solid var(--line); position:relative; z-index:2;
     }
+    .identity {display:flex; align-items:center; gap:12px; min-width:0;}
+    .brand-logo {width:46px; height:46px; object-fit:contain; flex:0 0 auto;}
+    .identity-copy {min-width:0;}
     .brand {font-size:14px; letter-spacing:.55px; color:var(--dark); font-weight:800;}
     .tagline {font-size:11px; color:var(--muted); margin-top:2px; opacity:1;}
     nav {margin:0; gap:25px; align-items:center;}
@@ -469,6 +472,9 @@
     footer {background:#28171e;padding:30px 15px;}
     @media(max-width:760px) {
       header {display:block;padding:14px 5%;}
+      .brand-logo {width:40px;height:40px;}
+      .brand {font-size:12px;letter-spacing:.25px;}
+      .tagline {font-size:10px;}
       nav {margin-top:12px;gap:19px;}
       .hero {padding:52px 6% 42px;}
       .hero-inner {grid-template-columns:1fr;gap:18px;}
@@ -619,8 +625,11 @@
   <!-- HEADER -->
   <header>
     <div class="identity">
-      <div class="brand">PEMANTAUAN SITUASI POLITIK MAKASSAR</div>
-      <div class="tagline">Isu Politik Lokal Makassar Ada di Sini</div>
+      <img class="brand-logo" src="assets/logo-kesbangpol.png" alt="Logo Kesbangpol Kota Makassar">
+      <div class="identity-copy">
+        <div class="brand">PEMANTAUAN SITUASI POLITIK MAKASSAR</div>
+        <div class="tagline">Isu Politik Lokal Makassar Ada di Sini</div>
+      </div>
     </div>
     <nav aria-label="Navigasi utama">
       <a href="#beranda">Beranda</a>
