@@ -503,6 +503,44 @@
     }
 
 
+
+    /* CAROUSEL SAMPUL TERBARU */
+    .latest-section {background:#fbf8f7;border-top:1px solid #f0e7e9;border-bottom:1px solid #f0e7e9;padding:54px 0 58px;overflow:hidden;}
+    .latest-inner {max-width:1180px;margin:auto;padding:0 6%;}
+    .latest-heading {display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:25px;}
+    .latest-heading .section-title {margin-bottom:0;}
+    .latest-layout {display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.8fr);gap:32px;align-items:center;}
+    .latest-intro h3 {font-family:Georgia,serif;font-size:clamp(25px,3vw,36px);line-height:1.12;margin:8px 0 12px;color:#292328;}
+    .latest-intro p {font-size:13px;line-height:1.75;color:var(--muted);margin:0 0 18px;}
+    .latest-vault-link {display:inline-block;color:var(--maroon);font-size:11px;font-weight:800;letter-spacing:.5px;text-decoration:none;border-bottom:1px solid #c9aab3;padding-bottom:4px;}
+    .latest-carousel {min-width:0;position:relative;}
+    .latest-track {display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:5px 3px 15px;scrollbar-width:thin;scrollbar-color:#c8aab2 transparent;-webkit-overflow-scrolling:touch;}
+    .latest-track::-webkit-scrollbar {height:5px;}
+    .latest-track::-webkit-scrollbar-thumb {background:#c8aab2;border-radius:10px;}
+    .latest-card {flex:0 0 clamp(155px,22vw,220px);scroll-snap-align:start;text-decoration:none;color:inherit;display:block;}
+    .latest-cover-wrap {background:#fff;border:5px solid #fff;box-shadow:0 5px 18px rgba(53,20,31,.12);overflow:hidden;aspect-ratio:3/4;transition:transform .25s,box-shadow .25s;}
+    .latest-card:hover .latest-cover-wrap {transform:translateY(-4px);box-shadow:0 12px 25px rgba(53,20,31,.17);}
+    .latest-card img {width:100%;height:100%;display:block;object-fit:cover;}
+    .latest-card-title {font-size:12px;font-weight:800;line-height:1.4;margin:10px 2px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .latest-card-date {font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--maroon);font-weight:800;margin:0 2px;}
+    .latest-controls {display:flex;justify-content:flex-end;gap:9px;margin-top:3px;}
+    .latest-arrow {width:38px;height:38px;border:1px solid #d9c9ce;background:#fff;color:var(--maroon);font-size:22px;line-height:1;border-radius:50%;cursor:pointer;transition:background .2s,color .2s;}
+    .latest-arrow:hover {background:var(--maroon);color:#fff;}
+    .latest-arrow:focus-visible,.latest-vault-link:focus-visible,.latest-card:focus-visible {outline:3px solid #b77b8b;outline-offset:3px;}
+    .latest-empty {padding:30px;background:#fff;border:1px dashed #e5d8dc;color:var(--muted);font-size:13px;text-align:center;}
+    @media(max-width:760px) {
+      .latest-section {padding:38px 0 40px;}
+      .latest-inner {padding:0 5%;}
+      .latest-layout {grid-template-columns:1fr;gap:15px;}
+      .latest-heading {margin-bottom:17px;}
+      .latest-intro h3 {font-size:27px;margin:5px 0 7px;}
+      .latest-intro p {font-size:12px;margin-bottom:8px;max-width:560px;}
+      .latest-vault-link {font-size:10px;}
+      .latest-card {flex-basis:clamp(145px,43vw,190px);}
+      .latest-cover-wrap {border-width:4px;}
+      .latest-controls {display:none;}
+    }
+
     /* KATALOG HORIZONTAL: SAMPUL KIRI, INFORMASI KANAN */
     .magazine-grid {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
@@ -655,6 +693,36 @@
           <div class="cover-rule"></div>
           <div class="cover-sub">KOTA MAKASSAR<br>Dokumentasi dan analisis politik lokal</div>
           <div class="cover-city"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SAMPUL TERBARU: CAROUSEL DINAMIS -->
+  <section class="latest-section" id="sampul-terbaru" aria-labelledby="latest-title">
+    <div class="latest-inner">
+      <div class="latest-heading">
+        <div>
+          <div class="section-label">Publikasi Pilihan</div>
+          <h2 class="section-title" id="latest-title">Sampul Terbaru</h2>
+        </div>
+        <a class="latest-vault-link" href="#arsip">LIHAT SELURUH ARSIP ↓</a>
+      </div>
+      <div class="latest-layout">
+        <div class="latest-intro">
+          <h3>Menelusuri Dinamika Politik Makassar</h3>
+          <p>Jelajahi edisi terbaru Majalah Pemantauan Situasi Politik Kota Makassar. Geser sampul untuk melihat publikasi lainnya.</p>
+          <a class="latest-vault-link" href="#arsip">JELAJAHI ARSIP MAJALAH →</a>
+        </div>
+        <div class="latest-carousel">
+          <div class="latest-track" id="latest-track" aria-label="Daftar sampul majalah terbaru" tabindex="0">
+            <div class="latest-empty">Memuat sampul majalah terbaru...</div>
+          </div>
+          <div class="latest-controls" aria-label="Kontrol carousel">
+            <button class="latest-arrow" id="latest-prev" type="button" aria-label="Sampul sebelumnya">‹</button>
+            <button class="latest-arrow" id="latest-next" type="button" aria-label="Sampul berikutnya">›</button>
+          </div>
         </div>
       </div>
     </div>
@@ -959,6 +1027,43 @@
 
     }
 
+
+    function tampilkanCarousel(majalah, supabase) {
+      const track = document.getElementById("latest-track");
+      if (!track) return;
+      track.replaceChildren();
+      const pilihan = (majalah || []).filter(item => item.cover_path).slice(0, 8);
+      if (!pilihan.length) {
+        const pesan = buatElemen("div", "Belum ada sampul majalah yang dapat ditampilkan.", "latest-empty");
+        track.appendChild(pesan);
+        return;
+      }
+      pilihan.forEach(item => {
+        const tautan = buatElemen("a", undefined, "latest-card");
+        tautan.href = "reader.html?id=" + encodeURIComponent(item.id);
+        tautan.target = "_blank";
+        tautan.rel = "noopener noreferrer";
+        tautan.setAttribute("aria-label", "Baca " + item.title);
+        const bingkai = buatElemen("div", undefined, "latest-cover-wrap");
+        const gambar = document.createElement("img");
+        gambar.src = supabase.storage.from("magazine-covers").getPublicUrl(item.cover_path).data.publicUrl;
+        gambar.alt = "Sampul " + item.title;
+        gambar.loading = "lazy";
+        bingkai.appendChild(gambar);
+        tautan.appendChild(bingkai);
+        tautan.appendChild(buatElemen("div", item.month + " " + item.year, "latest-card-date"));
+        tautan.appendChild(buatElemen("div", item.title, "latest-card-title"));
+        tautan.addEventListener("click", function () { catatAnalitik(item.id, "catalog_click"); });
+        track.appendChild(tautan);
+      });
+    }
+
+    const latestTrack = document.getElementById("latest-track");
+    const latestPrev = document.getElementById("latest-prev");
+    const latestNext = document.getElementById("latest-next");
+    if (latestPrev && latestTrack) latestPrev.addEventListener("click", () => latestTrack.scrollBy({left:-latestTrack.clientWidth * .8,behavior:"smooth"}));
+    if (latestNext && latestTrack) latestNext.addEventListener("click", () => latestTrack.scrollBy({left:latestTrack.clientWidth * .8,behavior:"smooth"}));
+
     function tampilkanHasil() {
       const kataKunci = inputCari.value.trim().toLocaleLowerCase("id");
       const bulanDipilih = filterBulan.value.toLocaleLowerCase("id");
@@ -1026,6 +1131,7 @@
         if (error) throw error;
 
         semuaMajalah = data || [];
+        tampilkanCarousel(semuaMajalah, supabase);
         isiPilihanTahun();
 
         if (!data || data.length === 0) {
