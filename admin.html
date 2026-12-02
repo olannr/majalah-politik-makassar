@@ -11,131 +11,71 @@
   <script src="supabase-client.js"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #f4f1f2;
-      color: #30282b;
-    }
-
-    .login-container {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      padding: 35px 28px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .brand-icon {
-      width: 65px;
-      height: 65px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 15px;
-      background: #701d32;
-      color: white;
-      border-radius: 14px;
-      font-size: 28px;
-      font-weight: bold;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 21px;
-      color: #701d32;
-    }
-
-    .brand p {
-      margin: 0;
-      font-size: 13px;
-      color: #777;
-      line-height: 1.5;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #701d32;
-      box-shadow: 0 0 0 3px rgba(112,29,50,0.08);
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 8px;
-      background: #701d32;
-      color: white;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    #pesan {
-      display: none;
-      margin-top: 18px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .kembali {
-      display: block;
-      margin-top: 24px;
-      text-align: center;
-      color: #701d32;
-      font-size: 13px;
-      text-decoration: none;
-    }
-
-    .footer {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 11px;
-      color: #999;
-    }
-  </style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark}
+  body{
+    margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:34px 18px;font-family:Inter,Arial,sans-serif;color:#fff;background:#080708;
+    position:relative;isolation:isolate;overflow-x:hidden
+  }
+  body::before{
+    content:"";position:fixed;inset:-5%;z-index:-2;
+    background-image:
+      linear-gradient(90deg,rgba(5,5,7,.94) 0%,rgba(5,5,7,.76) 45%,rgba(5,5,7,.87) 100%),
+      linear-gradient(0deg,rgba(5,5,7,.82),rgba(5,5,7,.24)),
+      url("assets/hero-cover.webp"),url("assets/hero-pages.webp"),url("assets/hero-laptop.webp");
+    background-size:cover,cover, min(35vw,440px) auto,min(32vw,400px) auto,min(34vw,430px) auto;
+    background-position:center,center,8% 20%,90% 15%,52% 92%;
+    background-repeat:no-repeat
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%,transparent 0%,rgba(0,0,0,.16) 55%,rgba(0,0,0,.7) 100%)
+  }
+  .login-container{
+    width:min(100%,440px);padding:38px 36px 30px;border-radius:22px;
+    background:rgba(17,15,17,.78);border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 24px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+  }
+  .brand{text-align:center;margin-bottom:30px}
+  .brand-icon{width:66px;height:66px;margin:0 auto 17px;display:flex;align-items:center;justify-content:center;background:rgba(112,29,50,.18);border:1px solid rgba(255,255,255,.16);border-radius:18px;overflow:hidden}
+  .brand-icon img{width:49px;height:49px;object-fit:contain}
+  .eyebrow{margin:0 0 10px;color:#dca8b8;font-size:10px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}
+  h1{margin:0 0 9px;color:#fff;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:.2px}
+  .brand p{margin:0;color:rgba(255,255,255,.68);font-size:13px;line-height:1.6}
+  .access-note{display:flex;align-items:center;gap:9px;margin:0 0 24px;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.76);font-size:12px;line-height:1.5}
+  .access-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#c77b94;box-shadow:0 0 12px rgba(199,123,148,.8)}
+  .form-group{margin-bottom:18px}
+  label{display:block;margin-bottom:9px;color:rgba(255,255,255,.88);font-size:13px;font-weight:700}
+  input{width:100%;padding:14px 15px;border:1px solid rgba(255,255,255,.15);border-radius:11px;background:rgba(255,255,255,.075);color:#fff;font-size:14px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+  input::placeholder{color:rgba(255,255,255,.38)}
+  input:focus{border-color:#b65b78;background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(112,29,50,.25)}
+  button{width:100%;padding:14px 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#701d32;color:#fff;font-size:14px;font-weight:800;letter-spacing:.4px;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+  button:hover{background:#842640;box-shadow:0 8px 24px rgba(112,29,50,.35);transform:translateY(-1px)}
+  button:disabled{opacity:.62;cursor:not-allowed;transform:none}
+  #pesan{display:none;margin-top:16px;padding:12px 13px;border-radius:10px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+  .account-help{margin-top:17px;text-align:center;font-size:12px;line-height:1.8;color:rgba(255,255,255,.48)}
+  .account-help a{color:#e0a9ba!important;text-decoration:none!important;font-weight:700}
+  .account-help a:hover{text-decoration:underline!important}
+  .kembali{display:block;margin-top:24px;text-align:center;color:rgba(255,255,255,.74);font-size:12px;text-decoration:none}
+  .kembali:hover{color:#fff}
+  .footer{margin-top:27px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:10px;letter-spacing:.3px;color:rgba(255,255,255,.38)}
+  #form-lupa-password{border-top-color:rgba(255,255,255,.13)!important}
+  #form-lupa-password h2{color:#fff!important}
+  #form-lupa-password p{color:rgba(255,255,255,.62)!important}
+  #tutup-reset{background:rgba(255,255,255,.1)!important;color:#fff!important}
+  #bantuan-email{background:rgba(255,255,255,.07)!important;color:rgba(255,255,255,.75)!important;border:1px solid rgba(255,255,255,.1)}
+  #bantuan-email strong,#bantuan-email a{color:#e0a9ba!important}
+  @media(max-width:520px){
+    body{padding:22px 16px;align-items:center}
+    body::before{background-size:cover,cover,72vw auto,68vw auto,75vw auto;background-position:center,center,0% 10%,100% 20%,50% 90%}
+    .login-container{padding:31px 23px 25px;border-radius:19px}
+    h1{font-size:21px}
+    .brand{margin-bottom:25px}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
 </head>
 
 <body>
@@ -143,19 +83,22 @@
   <div class="login-container">
 
     <div class="brand">
-      <div class="brand-icon">M</div>
-      <h1>E-MAJALAH POLITIK</h1>
-      <p>MAKASSAR<br>Panel Administrator</p>
+      <div class="brand-icon"><img src="assets/logo-kesbangpol-header.png" alt="Logo Kesbangpol Kota Makassar"></div>
+      <div class="eyebrow">Portal Internal • Kota Makassar</div>
+      <h1>Pemantauan Situasi Politik</h1>
+      <p>Masuk ke ruang kerja digital<br>Admin &amp; Operator</p>
     </div>
+
+    <div class="access-note"><span class="access-dot"></span><span>Gunakan email akun resmi yang telah terdaftar untuk mengakses panel pengelolaan majalah.</span></div>
 
     <form id="form-login">
 
       <div class="form-group">
-        <label for="email">Email Admin / Operator</label>
+        <label for="email">Email Akun</label>
         <input
           type="email"
           id="email"
-          placeholder="Masukkan email"
+          placeholder="nama@instansi.go.id"
           required
           autocomplete="username"
         >
@@ -173,14 +116,14 @@
       </div>
 
       <button type="submit" id="tombol-login">
-        LOGIN
+        MASUK KE PORTAL&nbsp; →
       </button>
 
       <div id="pesan"></div>
 
     </form>
 
-    <div style="margin-top:14px;text-align:center;font-size:13px">
+    <div class="account-help">
       <a href="#" id="buka-lupa-password" style="color:#701d32;text-decoration:none;font-weight:bold">Lupa Password?</a>
       <span style="color:#aaa"> · </span>
       <a href="#" id="buka-bantuan-email" style="color:#701d32;text-decoration:none">Lupa email login?</a>
@@ -209,7 +152,7 @@
     </a>
 
     <div class="footer">
-      © 2026 E-Majalah Politik Makassar
+      BADAN KESATUAN BANGSA DAN POLITIK KOTA MAKASSAR<br>© 2026 • Pemantauan Situasi Politik
     </div>
 
   </div>
