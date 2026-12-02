@@ -3,7 +3,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
 
 <title>Pemantauan Situasi Politik Makassar</title>
 
@@ -413,6 +414,147 @@ button.active {
     gap: 6px;
   }
 }
+
+/* PENYELARASAN IDENTITAS VISUAL DENGAN BERANDA */
+:root {
+  --brand-maroon: #701D32;
+  --brand-dark: #481322;
+  --brand-ink: #101012;
+  --reader-paper: #f0ebe8;
+  --reader-panel: #faf7f5;
+  --reader-line: #e2d7d8;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--reader-paper);
+  color: #30272a;
+  line-height: 1.6;
+}
+.site-header {
+  min-height: 78px;
+  width: 100%;
+  padding: 12px max(5%, calc((100% - 1180px)/2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: #09090b;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+  text-align: left;
+  position: relative;
+  z-index: 20;
+}
+.site-identity { display:flex; align-items:center; gap:13px; min-width:0; }
+.site-logo { width:48px; height:48px; object-fit:contain; flex:0 0 48px; }
+.site-identity-copy { min-width:0; }
+.site-brand { color:#fff; font-size:12px; font-weight:850; letter-spacing:.45px; line-height:1.35; }
+.site-tagline { color:#c8c1c4; font-size:10px; margin-top:3px; }
+.site-nav { display:flex; align-items:center; justify-content:flex-end; gap:23px; flex-wrap:wrap; margin:0; }
+.site-nav a { color:#e8e3e5; font-size:12px; font-weight:750; text-decoration:none; white-space:nowrap; transition:color .2s ease; }
+.site-nav a:hover,.site-nav a:focus-visible { color:#efbdcb; text-decoration:none; }
+main {
+  max-width:1180px;
+  padding:30px 5% 54px;
+  text-align:center;
+}
+main > h1 {
+  color:#292328;
+  font-size:clamp(24px,4vw,34px);
+  line-height:1.2;
+  font-weight:850;
+  letter-spacing:-.7px;
+  margin:7px 0 8px;
+}
+.subtitle { color:#766d72; font-size:14px; margin:8px 0 12px; }
+#status {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:5px 13px;
+  margin:8px auto 17px;
+  border:1px solid #e5d4da;
+  border-radius:999px;
+  background:#f8f2f4;
+  color:var(--brand-maroon);
+  font-size:12px;
+}
+#reader-shell { border-radius:15px; overflow:hidden; box-shadow:0 12px 34px rgba(49,24,32,.09); }
+#book-area {
+  background:#d8d0cd;
+  border:1px solid rgba(112,29,50,.08);
+  border-radius:0;
+}
+#reading-progress { background:#faf7f5; border-top:1px solid var(--reader-line); }
+#progress-track { background:#e5dadd; }
+#progress-bar { background:var(--brand-maroon); }
+.controls { gap:9px; margin:14px 0; }
+button {
+  border:1px solid var(--brand-maroon);
+  border-radius:999px;
+  padding:10px 17px;
+  background:var(--brand-maroon);
+  color:#fff;
+  font:700 12px/1.25 Inter,"Segoe UI",Arial,sans-serif;
+  box-shadow:0 3px 10px rgba(63,18,34,.12);
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+button:hover:not(:disabled) { background:#541526; border-color:#541526; transform:translateY(-1px); box-shadow:0 6px 15px rgba(63,18,34,.17); }
+button:active:not(:disabled) { transform:translateY(0); }
+button:focus-visible,.jump-control input:focus-visible { outline:3px solid rgba(112,29,50,.25); outline-offset:3px; }
+button:disabled { box-shadow:none; }
+button.active { background:#3d101e; outline:2px solid #c99eaa; }
+#share-magazine {
+  background:rgba(112,29,50,.92);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 6px 18px rgba(63,18,34,.2),inset 0 1px 0 rgba(255,255,255,.18);
+}
+#share-magazine:hover { background:#541526; }
+.jump-control input { border-radius:999px; border-color:#d7c5ca; }
+.reading-tips {
+  margin:18px 2px 0;
+  padding:14px 17px;
+  background:var(--reader-panel);
+  border:1px solid #eadfe1;
+  border-left:3px solid #b77b8a;
+  border-radius:10px;
+  color:#71666b;
+  font-size:11px;
+}
+.reading-tips strong { color:var(--brand-maroon); }
+#fullscreen-tools { background:#211319; }
+#reader-shell:fullscreen { border-radius:0; box-shadow:none; }
+@media(max-width:760px) {
+  .site-header { min-height:0; padding:10px 4%; gap:10px; flex-wrap:wrap; }
+  .site-identity { gap:9px; }
+  .site-logo { width:38px; height:38px; flex-basis:38px; }
+  .site-brand { font-size:10px; letter-spacing:.15px; }
+  .site-tagline { font-size:9px; }
+  .site-nav { width:100%; justify-content:flex-start; gap:19px; padding:2px 0 1px 47px; }
+  .site-nav a { font-size:10px; }
+  main { padding:20px 10px 34px; }
+  main > h1 { font-size:23px; }
+  .subtitle { font-size:12px; }
+  #status { font-size:11px; margin-bottom:13px; }
+  #reader-shell { border-radius:11px; }
+  #book-area { border-radius:0; }
+  .controls { gap:7px; margin:11px 0; }
+  button { padding:10px 14px; font-size:11px; }
+  #page-number { min-width:94px; font-size:11px; }
+  .reading-tips { margin-top:14px; padding:12px; font-size:10px; }
+}
+@media(max-width:380px) {
+  .site-nav { gap:13px; padding-left:46px; }
+  .site-nav a { font-size:9px; }
+  main { padding-left:8px; padding-right:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; }
+}
+
 </style>
 
 <!-- KONEKSI SUPABASE -->
@@ -429,10 +571,19 @@ button.active {
 
 <body>
 
-<header>
-  <h2>PEMANTAUAN SITUASI POLITIK MAKASSAR</h2>
-  <p>Isu Politik Lokal Makassar Ada di Sini</p>
-  <a href="index.html">← Kembali ke Katalog Majalah</a>
+<header class="site-header">
+  <div class="site-identity">
+    <img class="site-logo" src="assets/logo-kesbangpol-header.png" alt="Logo Badan Kesbangpol Kota Makassar">
+    <div class="site-identity-copy">
+      <div class="site-brand">PEMANTAUAN SITUASI POLITIK MAKASSAR</div>
+      <div class="site-tagline">Isu Politik Lokal Makassar Ada di Sini</div>
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <a href="index.html#beranda">Beranda</a>
+    <a href="index.html#arsip">Arsip Majalah</a>
+    <a href="index.html#tentang">Tentang Portal</a>
+  </nav>
 </header>
 
 <main>
