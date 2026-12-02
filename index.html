@@ -1006,6 +1006,86 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
 }
 @media(prefers-reduced-motion:reduce){.streaming-poster,.latest-card{transition:none!important}}
 </style>
+
+<style id="hero-original-assets-refinement">
+  /* Pertahankan tiga ilustrasi hero asli; nuansa sinematik gelap */
+  .hero {
+    background:
+      radial-gradient(ellipse at 78% 48%, rgba(112,29,50,.28) 0%, rgba(112,29,50,.08) 38%, transparent 68%),
+      linear-gradient(115deg,#050505 0%,#090708 58%,#16090e 100%) !important;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    overflow:hidden;
+  }
+  .hero-inner {
+    display:grid !important;
+    align-items:center !important;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr) !important;
+    gap:clamp(18px,3vw,48px) !important;
+  }
+  .hero-art-showcase {
+    width:100% !important;
+    height:clamp(300px,34vw,450px) !important;
+    margin:0 !important;
+    overflow:visible !important;
+  }
+  .hero-slideshow {
+    width:100% !important;
+    height:100% !important;
+    isolation:isolate;
+  }
+  .hero-slide {
+    width:100% !important;
+    height:100% !important;
+    object-fit:contain !important;
+    transform:translateY(8px) scale(1.04) !important;
+    filter:drop-shadow(0 24px 34px rgba(0,0,0,.55)) !important;
+  }
+  @keyframes heroCrossfade {
+    0% {opacity:0;transform:translateY(12px) scale(1.01)!important;}
+    5% {opacity:1;transform:translateY(0) scale(1.06)!important;}
+    29% {opacity:1;transform:translateY(0) scale(1.06)!important;}
+    36% {opacity:0;transform:translateY(-5px) scale(1.08)!important;}
+    100% {opacity:0;transform:translateY(-5px) scale(1.08)!important;}
+  }
+  .hero-copy>a {
+    background:#701d32 !important;
+    color:#fff !important;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 10px 28px rgba(112,29,50,.22);
+  }
+  @media(max-width:760px) {
+    .hero {
+      padding:34px 6% 24px !important;
+      background:
+        radial-gradient(ellipse at 70% 72%,rgba(112,29,50,.22),transparent 62%),
+        linear-gradient(180deg,#070707 0%,#090708 72%,#10090c 100%) !important;
+    }
+    .hero-inner {
+      grid-template-columns:minmax(0,1fr) !important;
+      gap:4px !important;
+    }
+    .hero-copy {max-width:620px !important;}
+    .hero-art-showcase {
+      height:clamp(220px,64vw,300px) !important;
+      max-width:560px !important;
+      margin:4px auto 0 !important;
+    }
+    .hero-slideshow {width:100% !important;}
+    .hero-slide {transform:translateY(5px) scale(1.01) !important;}
+    @keyframes heroCrossfade {
+      0% {opacity:0;transform:translateY(8px) scale(.98)!important;}
+      5% {opacity:1;transform:translateY(0) scale(1.02)!important;}
+      29% {opacity:1;transform:translateY(0) scale(1.02)!important;}
+      36% {opacity:0;transform:translateY(-4px) scale(1.04)!important;}
+      100% {opacity:0;transform:translateY(-4px) scale(1.04)!important;}
+    }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .hero-slide {animation:none !important;opacity:0 !important;transform:none !important;}
+    .hero-slide-one {opacity:1 !important;}
+  }
+</style>
+
 </head>
 
 <body>
@@ -1530,14 +1610,9 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
         if (heroTitle) heroTitle.textContent = utama.title || "Membaca Dinamika Politik Kota Makassar";
         if (heroDesc) heroDesc.textContent = (utama.description || "Majalah Pemantauan Situasi Politik Kota Makassar.").trim();
         if (heroButton) { heroButton.textContent = "Baca Edisi Unggulan →"; heroButton.href = "reader.html?id=" + encodeURIComponent(utama.id); heroButton.target = "_blank"; heroButton.rel = "noopener noreferrer"; }
-        const slideEls = Array.from(document.querySelectorAll(".hero-slide"));
-        slideEls.forEach((img, index) => {
-          const item = unggulan[index] || utama;
-          img.src = supabase.storage.from("magazine-covers").getPublicUrl(item.cover_path).data.publicUrl;
-          img.alt = "Sampul " + (item.title || "Majalah Pemantauan Situasi Politik");
-          img.style.animationDelay = (index * 6) + "s";
-          img.addEventListener("error", () => { img.style.display = "none"; }, {once:true});
-        });
+        // Visual hero memakai tiga aset ilustrasi asli di /assets.
+        // Jangan menimpa src dengan sampul Supabase; data edisi hanya
+        // memperbarui judul, deskripsi, dan tautan tombol di sisi kiri.
       }
     }
 
