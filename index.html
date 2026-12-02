@@ -905,6 +905,107 @@ main{max-width:1380px!important;padding:52px clamp(18px,5vw,72px) 72px!important
   header nav a{font-size:7.5px!important}
 }
 </style>
+
+<style id="netflix-experience-v3">
+/* Full streaming-style experience: cinematic feature, poster rails, dark archive */
+:root{--stream-bg:#09090b;--stream-panel:#151417;--stream-text:#f7f4f5;--stream-muted:#b8afb4;--stream-accent:#701d32}
+html,body{background:var(--stream-bg)!important;color:var(--stream-text)!important}
+header{background:rgba(8,8,10,.94)!important;padding:12px clamp(18px,4vw,64px)!important;min-height:70px}
+.identity{gap:12px!important}.brand-logo{width:48px!important;height:48px!important;flex-basis:48px!important}
+.brand{font-size:11px!important;letter-spacing:.65px!important}.tagline{font-size:9px!important}
+header nav{gap:25px!important}header nav a{font-size:11px!important;color:#e9e3e6!important}
+.hero{min-height:560px!important;padding:70px clamp(24px,6vw,90px) 54px!important;display:flex;align-items:center;position:relative;isolation:isolate;background:linear-gradient(90deg,#08080af5 0%,#08080ad9 34%,#08080a55 70%,#08080a30 100%),radial-gradient(ellipse at 78% 48%,#701d3270,transparent 52%),#09090b!important}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#09090b 0%,transparent 28%,transparent 75%,#09090b55 100%);pointer-events:none}
+.hero-inner{width:100%;max-width:1450px!important;min-height:410px!important;grid-template-columns:minmax(0,.85fr) minmax(360px,1.15fr)!important;gap:20px!important}
+.hero-copy{max-width:620px!important}.hero h1{font-size:clamp(36px,5vw,66px)!important;max-width:650px!important;line-height:1.02!important;letter-spacing:-2px!important;font-weight:850!important;margin:15px 0!important}
+.hero p{font-size:15px!important;line-height:1.65!important;max-width:510px!important;color:#ddd5d9!important}
+.hero-copy>a{background:#701d32!important;color:#fff!important;border-radius:4px!important;padding:13px 22px!important;font-size:13px!important}
+.hero-art-showcase{height:440px!important;max-width:850px!important}
+.hero-slide{transform:translateY(0) scale(1.32)!important;filter:drop-shadow(0 25px 38px #000c)!important}
+@keyframes heroCrossfade{0%{opacity:0;transform:translateY(8px) scale(1.25)}5%{opacity:1;transform:translateY(0) scale(1.32)}29%{opacity:1;transform:translateY(0) scale(1.32)}36%{opacity:0;transform:translateY(-5px) scale(1.35)}100%{opacity:0;transform:translateY(-5px) scale(1.35)}}
+.latest-section{background:#101012!important;padding:38px 0 44px!important;border-block:1px solid #242126!important}
+.latest-inner{max-width:1450px!important;padding-inline:clamp(18px,4vw,64px)!important}
+.latest-heading{margin-bottom:22px!important}.latest-layout{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+.latest-intro{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date date" "title link" "desc link";align-items:center;column-gap:20px}
+.latest-active-date{grid-area:date!important;margin:0 0 3px!important}
+.latest-intro h3{grid-area:title!important;font-size:20px!important;min-height:0!important;max-height:2.5em!important;margin:3px 0!important}
+.latest-intro p{grid-area:desc!important;min-height:0!important;max-height:3.2em!important;margin:0!important;font-size:12px!important}
+.latest-active-read{grid-area:link!important;align-self:center!important;white-space:nowrap}
+.latest-track{gap:17px!important;padding:8px 5px 17px!important;scroll-padding-inline:5px!important;scrollbar-width:none!important}
+.latest-track::-webkit-scrollbar{display:none!important}
+.latest-card{flex:0 0 clamp(150px,16vw,205px)!important;opacity:.72!important;transform:none!important}
+.latest-card.is-active{opacity:1!important;transform:scale(1.035) translateY(-3px)!important}
+.latest-cover-wrap{border:2px solid #343036!important;border-radius:7px!important;aspect-ratio:2/3!important;box-shadow:0 10px 24px #0008!important}
+.latest-card.is-active .latest-cover-wrap{border-color:#b16a80!important;box-shadow:0 15px 32px #000b!important}
+.latest-card-title{font-size:12px!important;min-height:0!important;max-height:2.8em!important}
+.latest-card-date{margin-top:8px!important}
+.latest-controls{margin-top:4px!important}
+.latest-arrow{background:#262328!important;border-color:#51434a!important}
+.streaming-shelves{background:#09090b;padding:22px 0 18px}
+.streaming-shelf{max-width:1450px;margin:0 auto 34px;padding:0 clamp(18px,4vw,64px)}
+.streaming-shelf h2{font-size:clamp(18px,2vw,23px);font-weight:800;letter-spacing:-.4px;margin:0 0 14px;color:#f7f4f5}
+.streaming-shelf-track{display:flex;gap:15px;overflow-x:auto;padding:4px 3px 14px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.streaming-shelf-track::-webkit-scrollbar{display:none}
+.streaming-poster{flex:0 0 clamp(138px,14vw,185px);min-width:0;color:inherit;text-decoration:none;scroll-snap-align:start;transition:transform .2s ease}
+.streaming-poster:hover{transform:scale(1.045);z-index:2}
+.streaming-poster img{width:100%;aspect-ratio:2/3;display:block;object-fit:cover;border-radius:6px;background:#211e22;box-shadow:0 8px 22px #0008;border:1px solid #ffffff16}
+.streaming-poster strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.4;margin:8px 2px 2px}
+.streaming-poster small{display:block;color:#bcaeb5;font-size:9px;letter-spacing:.7px;text-transform:uppercase;margin:0 2px}
+main{max-width:1450px!important;padding:42px clamp(18px,4vw,64px) 70px!important;background:#0d0d0f}
+.archive-heading{align-items:end!important}.archive-heading .section-title{font-size:clamp(23px,3vw,31px)!important}
+.archive-search input,.archive-search select{background:#1b191d!important;color:#f7f4f5!important;border:1px solid #3b3339!important}
+.magazine-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:23px 15px!important}
+.magazine-card{display:flex!important;flex-direction:column!important;min-height:0!important;border:1px solid #302a30!important;border-radius:7px!important;background:#19171a!important}
+.magazine-cover{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:2/3!important;object-fit:cover!important}
+.magazine-info{padding:11px!important;min-height:0!important}
+.magazine-info h3{font-size:12px!important;min-height:3.8em!important;max-height:3.8em!important}
+.magazine-info p{font-size:10px!important;min-height:4.5em!important;max-height:4.5em!important}
+.read-button{background:#701d32!important}.share-button{background:#30282e!important;color:#f2e8ec!important}
+.about{background:#121114!important;border-top:1px solid #292329!important}.about h2{color:#fff!important}.about p{color:#bdb4b9!important}
+footer{background:#070708!important;border-top:1px solid #282329!important}
+@media(max-width:760px){
+ header{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:9px 12px!important}
+ .identity{width:auto!important;flex:1 1 auto!important;min-width:0!important;gap:7px!important}
+ .brand-logo{width:38px!important;height:38px!important;flex:0 0 38px!important}
+ .brand{font-size:8px!important;letter-spacing:.1px!important;line-height:1.2!important}
+ .tagline{font-size:7px!important;line-height:1.2!important}
+ header nav{width:auto!important;flex:0 0 auto!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:10px!important;margin:0!important;padding:0!important;overflow:visible!important}
+ header nav a{font-size:8px!important;white-space:nowrap!important}
+ .hero{min-height:0!important;padding:36px 19px 20px!important;background:linear-gradient(180deg,#09090b 0%,#09090bd9 48%,#09090b 100%),radial-gradient(ellipse at 80% 38%,#701d326b,transparent 60%)!important}
+ .hero-inner{grid-template-columns:1fr!important;min-height:0!important;gap:0!important}
+ .hero h1{font-size:clamp(32px,8.8vw,43px)!important;letter-spacing:-1.2px!important;max-width:540px!important}
+ .hero p{font-size:13px!important;max-width:520px!important}
+ .hero-art-showcase{height:225px!important;margin:5px auto 0!important;width:100%!important}
+ .hero-slideshow{width:100%!important}
+ .hero-slide{transform:scale(1.1)!important}
+ .latest-section{padding:30px 0 32px!important}
+ .latest-inner{padding-inline:17px!important}
+ .latest-intro{grid-template-columns:1fr!important;grid-template-areas:"date" "title" "desc" "link";gap:4px}
+ .latest-intro h3{font-size:19px!important;max-height:2.5em!important}
+ .latest-intro p{font-size:11px!important;max-height:3.2em!important}
+ .latest-active-read{margin-top:5px!important}
+ .latest-card{flex-basis:clamp(138px,41vw,170px)!important}
+ .streaming-shelf{padding-inline:17px;margin-bottom:27px}
+ .streaming-shelf-track{gap:12px}
+ .streaming-poster{flex-basis:clamp(125px,38vw,158px)}
+ main{padding:34px 17px 52px!important}
+ .archive-heading{display:block!important}
+ .archive-search{width:100%!important;grid-template-columns:minmax(0,1fr) 1fr 1fr!important;margin-top:15px!important}
+ .magazine-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:15px 10px!important}
+ .magazine-info{padding:9px!important}
+ .magazine-info h3{font-size:11px!important}
+ .magazine-info p{font-size:9px!important}
+}
+@media(max-width:380px){
+ header{padding-inline:9px!important}.identity{gap:5px!important}
+ .brand-logo{width:32px!important;height:32px!important;flex-basis:32px!important}
+ .brand{font-size:7px!important}.tagline{font-size:6.5px!important}
+ header nav{gap:7px!important}header nav a{font-size:7px!important}
+ .streaming-poster{flex-basis:125px}
+ .archive-search{grid-template-columns:1fr 1fr!important}.archive-search input{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.streaming-poster,.latest-card{transition:none!important}}
+</style>
 </head>
 
 <body>
@@ -1415,6 +1516,79 @@ main{max-width:1380px!important;padding:52px clamp(18px,5vw,72px) 72px!important
     filterBulan.addEventListener("change", tampilkanHasil);
     filterTahun.addEventListener("change", tampilkanHasil);
 
+
+    function terapkanRakStreaming(majalah, supabase) {
+      const hero = document.querySelector(".hero");
+      const heroTitle = document.querySelector(".hero h1");
+      const heroDesc = document.querySelector(".hero-copy p");
+      const heroButton = document.querySelector(".hero-copy>a");
+      const heroEyebrow = document.querySelector(".hero-copy .eyebrow");
+      const unggulan = (majalah || []).filter(item => item.cover_path);
+      if (unggulan.length) {
+        const utama = unggulan[0];
+        if (heroEyebrow) heroEyebrow.textContent = "EDISI UNGGULAN  •  " + String(utama.month || "").toUpperCase() + " " + utama.year;
+        if (heroTitle) heroTitle.textContent = utama.title || "Membaca Dinamika Politik Kota Makassar";
+        if (heroDesc) heroDesc.textContent = (utama.description || "Majalah Pemantauan Situasi Politik Kota Makassar.").trim();
+        if (heroButton) { heroButton.textContent = "Baca Edisi Unggulan →"; heroButton.href = "reader.html?id=" + encodeURIComponent(utama.id); heroButton.target = "_blank"; heroButton.rel = "noopener noreferrer"; }
+        const slideEls = Array.from(document.querySelectorAll(".hero-slide"));
+        slideEls.forEach((img, index) => {
+          const item = unggulan[index] || utama;
+          img.src = supabase.storage.from("magazine-covers").getPublicUrl(item.cover_path).data.publicUrl;
+          img.alt = "Sampul " + (item.title || "Majalah Pemantauan Situasi Politik");
+          img.style.animationDelay = (index * 6) + "s";
+          img.addEventListener("error", () => { img.style.display = "none"; }, {once:true});
+        });
+      }
+      let shelves = document.getElementById("streaming-shelves");
+      if (!shelves) {
+        shelves = document.createElement("section");
+        shelves.id = "streaming-shelves";
+        shelves.className = "streaming-shelves";
+        shelves.setAttribute("aria-label", "Jelajahi majalah berdasarkan tema");
+        const main = document.getElementById("arsip");
+        main.parentNode.insertBefore(shelves, main);
+      }
+      shelves.replaceChildren();
+      const tema = [
+        {title:"Dinamika Politik Lokal", words:["politik lokal","makassar","pemerintah","wali kota","pilkada","demokrasi"]},
+        {title:"Partai Politik dan Demokrasi", words:["partai","parpol","pemilu","legislatif","parlemen","demokrasi"]},
+        {title:"Pemantauan dan Dokumentasi", words:["pemantauan","situasi politik","laporan","dokumentasi","monitoring"]}
+      ];
+      const groups = [
+        {title:"Pilihan Terbaru",items:unggulan.slice(0,8)},
+        ...tema.map(t => ({title:t.title,items:unggulan.filter(m => (String(m.title||"")+" "+String(m.description||"")).toLocaleLowerCase("id").includes(t.words.find(w => (String(m.title||"")+" "+String(m.description||"")).toLocaleLowerCase("id").includes(w)) || "\u0000"))}))
+      ];
+      groups.forEach(group => {
+        if (!group.items.length) return;
+        const section = document.createElement("section");
+        section.className = "streaming-shelf";
+        const heading = document.createElement("h2");
+        heading.textContent = group.title;
+        section.appendChild(heading);
+        const track = document.createElement("div");
+        track.className = "streaming-shelf-track";
+        group.items.forEach(item => {
+          const a = document.createElement("a");
+          a.className = "streaming-poster";
+          a.href = "reader.html?id=" + encodeURIComponent(item.id);
+          a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.addEventListener("click", () => catatAnalitik(item.id, "catalog_click"));
+          const img = document.createElement("img");
+          img.src = supabase.storage.from("magazine-covers").getPublicUrl(item.cover_path).data.publicUrl;
+          img.alt = "Sampul " + (item.title || "Majalah");
+          img.loading = "lazy";
+          const small = document.createElement("small");
+          small.textContent = String(item.month || "") + " " + String(item.year || "");
+          const title = document.createElement("strong");
+          title.textContent = item.title || "Majalah Pemantauan Situasi Politik";
+          a.append(img, small, title);
+          track.appendChild(a);
+        });
+        section.appendChild(track);
+        shelves.appendChild(section);
+      });
+    }
+
     async function muatMajalah() {
 
       try {
@@ -1436,6 +1610,7 @@ main{max-width:1380px!important;padding:52px clamp(18px,5vw,72px) 72px!important
         if (error) throw error;
 
         semuaMajalah = data || [];
+        terapkanRakStreaming(semuaMajalah, supabase);
         tampilkanCarousel(semuaMajalah, supabase);
         isiPilihanTahun();
 
