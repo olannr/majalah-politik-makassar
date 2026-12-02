@@ -519,6 +519,19 @@
     .latest-intro h3 {font-family:Georgia,serif;font-size:clamp(25px,3vw,36px);line-height:1.12;margin:8px 0 12px;color:#292328;}
     .latest-intro p {font-size:13px;line-height:1.75;color:var(--muted);margin:0 0 18px;}
     .latest-vault-link {display:inline-block;color:var(--maroon);font-size:11px;font-weight:800;letter-spacing:.5px;text-decoration:none;border-bottom:1px solid #c9aab3;padding-bottom:4px;}
+    .latest-intro .latest-share-button {
+      display:inline-flex;align-items:center;justify-content:center;
+      margin:0 0 0 16px;padding:0 0 4px;
+      border:0;border-bottom:1px solid #c9aab3;border-radius:0;
+      background:transparent;color:var(--maroon);
+      font:800 11px/1.4 Inter,"Segoe UI",Arial,sans-serif;
+      letter-spacing:.5px;cursor:pointer;vertical-align:baseline;
+      -webkit-appearance:none;appearance:none;
+    }
+    .latest-intro .latest-share-button:hover,
+    .latest-intro .latest-share-button:focus-visible {
+      color:#a43c58;border-bottom-color:#a43c58;outline-offset:4px;
+    }
     .latest-carousel {min-width:0;position:relative;}
     .latest-track {display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:5px max(3px,calc((100% - clamp(155px,22vw,220px))/2)) 15px;scroll-padding-inline:max(3px,calc((100% - clamp(155px,22vw,220px))/2));scrollbar-width:thin;scrollbar-color:#c8aab2 transparent;-webkit-overflow-scrolling:touch;}
     .latest-track::-webkit-scrollbar {height:5px;}
@@ -542,6 +555,7 @@
       .latest-intro h3 {font-size:27px;margin:5px 0 7px;}
       .latest-intro p {font-size:12px;margin-bottom:8px;max-width:560px;}
       .latest-vault-link {font-size:10px;}
+      .latest-intro .latest-share-button {font-size:10px;margin-left:14px;padding-bottom:4px;}
       .latest-card {flex-basis:clamp(145px,43vw,190px);}
       .latest-track {padding-left:max(3px,calc((100% - clamp(145px,43vw,190px))/2));padding-right:max(3px,calc((100% - clamp(145px,43vw,190px))/2));scroll-padding-inline:max(3px,calc((100% - clamp(145px,43vw,190px))/2));}
       .latest-cover-wrap {border-width:4px;}
@@ -1628,7 +1642,7 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
         panelBagikan.dataset.bound = "true";
         panelBagikan.addEventListener("click", async function () {
           if (!edisiAktif) return;
-          const shareUrl = new URL("reader.html?id=" + encodeURIComponent(edisiAktif.id), window.location.href).href;
+          const shareUrl = new URL("share/" + encodeURIComponent(String(edisiAktif.id)), window.location.origin).href;
           const dataBagikan = {
             title: edisiAktif.title || "Majalah Pemantauan Situasi Politik Makassar",
             text: "Baca " + (edisiAktif.title || "Majalah Pemantauan Situasi Politik Makassar") + " — Majalah Pemantauan Situasi Politik Kota Makassar.",
