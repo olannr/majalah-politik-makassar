@@ -1380,6 +1380,95 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
 }
 </style>
 
+
+<style id="desktop-featured-carousel-layout-fix">
+/* Desktop fix: keep featured copy in its own column, never underneath poster rail */
+@media (min-width:761px){
+  .latest-section .latest-layout{
+    display:grid!important;
+    grid-template-columns:minmax(230px,.78fr) minmax(0,1.62fr)!important;
+    align-items:center!important;
+    gap:clamp(24px,3vw,46px)!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  .latest-section .latest-intro{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    gap:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+  }
+  .latest-section .latest-intro .latest-active-date,
+  .latest-section .latest-intro #latest-active-title,
+  .latest-section .latest-intro #latest-active-description{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    grid-column:auto!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+  }
+  .latest-section .latest-intro #latest-active-title{
+    font-size:clamp(24px,2.35vw,34px)!important;
+    line-height:1.12!important;
+    margin:9px 0 13px!important;
+    display:-webkit-box!important;
+    -webkit-box-orient:vertical!important;
+    -webkit-line-clamp:3!important;
+    line-clamp:3!important;
+    overflow:hidden!important;
+    max-height:3.36em!important;
+  }
+  .latest-section .latest-intro #latest-active-description{
+    font-size:13px!important;
+    line-height:1.7!important;
+    margin:0 0 20px!important;
+    display:-webkit-box!important;
+    -webkit-box-orient:vertical!important;
+    -webkit-line-clamp:4!important;
+    line-clamp:4!important;
+    overflow:hidden!important;
+    max-height:6.8em!important;
+  }
+  .latest-section .latest-intro a#latest-active-read,
+  .latest-section .latest-intro button#latest-active-share{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:100%!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+    margin:5px 8px 0 0!important;
+  }
+  .latest-section .latest-intro a#latest-active-read{align-self:flex-start!important}
+  .latest-section .latest-carousel{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+  }
+  .latest-section .latest-track{
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+}
+@media (min-width:761px) and (max-width:1050px){
+  .latest-section .latest-layout{
+    grid-template-columns:minmax(205px,.82fr) minmax(0,1.35fr)!important;
+    gap:22px!important;
+  }
+  .latest-section .latest-intro #latest-active-title{font-size:clamp(22px,2.6vw,28px)!important}
+  .latest-section .latest-intro #latest-active-description{font-size:12px!important}
+}
+</style>
+
 </head>
 
 <body>
