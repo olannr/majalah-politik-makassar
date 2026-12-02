@@ -325,6 +325,72 @@ a{transition:color .2s}
 a:focus-visible,button:focus-visible{outline:2px solid #e7a0b4!important;outline-offset:3px}
 @media(max-width:700px){main{padding:20px 14px 42px!important}header{padding:14px 16px!important}.panel,.card,.count,.dialog{padding:16px!important;border-radius:14px!important}main h1{font-size:24px!important}}
 
+
+/* Edit magazine modal: translucent charcoal glass */
+.edit-modal{
+  background:rgba(5,6,9,.76)!important;
+  backdrop-filter:blur(9px)!important;
+  -webkit-backdrop-filter:blur(9px)!important;
+}
+.edit-panel{
+  background:rgba(72,73,80,.85)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:20px!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.48)!important;
+  backdrop-filter:blur(22px)!important;
+  -webkit-backdrop-filter:blur(22px)!important;
+}
+.edit-panel h2{color:#fff!important;font-weight:850!important}
+.edit-field label{color:rgba(255,255,255,.92)!important}
+.edit-field input:not([type=file]),
+.edit-field select,
+.edit-field textarea{
+  background:rgba(18,19,24,.82)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:10px!important;
+  font:14px Inter,Arial,sans-serif!important;
+  accent-color:#a13a58;
+}
+.edit-field input::placeholder,.edit-field textarea::placeholder{color:rgba(255,255,255,.52)!important}
+.edit-field input:focus,.edit-field select:focus,.edit-field textarea:focus{
+  border-color:rgba(224,142,165,.8)!important;
+  box-shadow:0 0 0 3px rgba(112,29,50,.28)!important;
+  outline:none!important;
+}
+.edit-field input[type=file]{
+  color:#fff!important;
+  background:rgba(18,19,24,.62)!important;
+  border:1px solid rgba(255,255,255,.17)!important;
+  border-radius:10px!important;
+  padding:8px!important;
+  width:100%!important;
+}
+.edit-field input[type=file]::file-selector-button{
+  background:#701d32!important;color:#fff!important;border:0!important;
+  border-radius:7px!important;padding:7px 11px!important;margin-right:9px!important;
+}
+.edit-hint{color:rgba(255,255,255,.68)!important}
+.edit-preview{
+  background:rgba(18,19,24,.65)!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:9px!important;padding:4px!important;
+}
+.edit-actions .edit-cancel{
+  background:rgba(255,255,255,.12)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+}
+.edit-actions .edit-save{
+  background:#701d32!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+}
+.edit-actions button{border-radius:999px!important;padding:11px 17px!important}
+@media(max-width:600px){
+  .edit-panel{padding:16px!important;max-height:92vh!important;border-radius:17px!important}
+  .edit-field{margin-bottom:12px!important}
+}
+
 </style>
 </head>
 
