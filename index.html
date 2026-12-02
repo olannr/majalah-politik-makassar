@@ -521,17 +521,23 @@
     .latest-vault-link {display:inline-block;color:var(--maroon);font-size:11px;font-weight:800;letter-spacing:.5px;text-decoration:none;border-bottom:1px solid #c9aab3;padding-bottom:4px;}
     .latest-intro .latest-share-button {
       display:inline-flex;align-items:center;justify-content:center;
-      margin:0 0 0 16px;padding:0 0 4px;
-      border:0;border-bottom:1px solid #c9aab3;border-radius:0;
-      background:transparent;color:var(--maroon);
-      font:800 11px/1.4 Inter,"Segoe UI",Arial,sans-serif;
-      letter-spacing:.5px;cursor:pointer;vertical-align:baseline;
+      gap:7px;margin:0 0 0 14px;padding:9px 15px;
+      border:1px solid rgba(255,255,255,.42);border-radius:999px;
+      background:rgba(255,255,255,.12);color:#fff;
+      box-shadow:0 5px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.16);
+      -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+      font:800 11px/1.2 Inter,"Segoe UI",Arial,sans-serif;
+      letter-spacing:.5px;cursor:pointer;vertical-align:middle;
       -webkit-appearance:none;appearance:none;
+      transition:background .2s ease,border-color .2s ease,transform .2s ease;
     }
     .latest-intro .latest-share-button:hover,
     .latest-intro .latest-share-button:focus-visible {
-      color:#a43c58;border-bottom-color:#a43c58;outline-offset:4px;
+      color:#fff;background:rgba(255,255,255,.22);
+      border-color:rgba(255,255,255,.72);transform:translateY(-1px);
+      outline:2px solid rgba(255,255,255,.28);outline-offset:3px;
     }
+    .latest-intro .latest-share-button:active {transform:translateY(0);}
     .latest-carousel {min-width:0;position:relative;}
     .latest-track {display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:5px max(3px,calc((100% - clamp(155px,22vw,220px))/2)) 15px;scroll-padding-inline:max(3px,calc((100% - clamp(155px,22vw,220px))/2));scrollbar-width:thin;scrollbar-color:#c8aab2 transparent;-webkit-overflow-scrolling:touch;}
     .latest-track::-webkit-scrollbar {height:5px;}
@@ -555,7 +561,7 @@
       .latest-intro h3 {font-size:27px;margin:5px 0 7px;}
       .latest-intro p {font-size:12px;margin-bottom:8px;max-width:560px;}
       .latest-vault-link {font-size:10px;}
-      .latest-intro .latest-share-button {font-size:10px;margin-left:14px;padding-bottom:4px;}
+      .latest-intro .latest-share-button {font-size:10px;margin-left:10px;padding:8px 12px;}
       .latest-card {flex-basis:clamp(145px,43vw,190px);}
       .latest-track {padding-left:max(3px,calc((100% - clamp(145px,43vw,190px))/2));padding-right:max(3px,calc((100% - clamp(145px,43vw,190px))/2));scroll-padding-inline:max(3px,calc((100% - clamp(145px,43vw,190px))/2));}
       .latest-cover-wrap {border-width:4px;}
