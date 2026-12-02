@@ -857,6 +857,54 @@ main{max-width:1380px!important;padding:52px clamp(18px,5vw,72px) 72px!important
   .hero-art-showcase{height:180px!important}
 }
 </style>
+
+<style id="streaming-header-consistency">
+/* Consistent compact header across mobile, zoomed pages and narrow desktop viewports */
+@media(max-width:1100px){
+  header{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:center!important;justify-content:space-between!important;
+    gap:12px!important;padding:10px clamp(12px,3vw,24px)!important;
+  }
+  header .identity{
+    display:flex!important;flex:1 1 auto!important;min-width:0!important;
+    width:auto!important;align-items:center!important;gap:9px!important;
+  }
+  header .brand-logo{
+    width:46px!important;height:46px!important;flex:0 0 46px!important;
+    object-fit:contain!important;
+  }
+  header .identity-copy{min-width:0!important}
+  header .brand{
+    font-size:clamp(8px,1.05vw,10px)!important;line-height:1.2!important;
+    letter-spacing:.2px!important;
+  }
+  header .tagline{
+    font-size:clamp(7px,.9vw,9px)!important;line-height:1.25!important;
+    margin-top:3px!important;
+  }
+  header nav{
+    display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+    flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;
+    width:auto!important;gap:clamp(9px,1.7vw,18px)!important;
+    margin:0!important;padding:0!important;overflow:visible!important;
+    white-space:nowrap!important;
+  }
+  header nav a{
+    display:inline-flex!important;flex:0 0 auto!important;
+    font-size:clamp(8px,1vw,10px)!important;padding:4px 0!important;
+  }
+}
+@media(max-width:520px){
+  header{gap:7px!important;padding:9px 10px!important}
+  header .identity{gap:6px!important}
+  header .brand-logo{width:37px!important;height:37px!important;flex-basis:37px!important}
+  header .brand{font-size:7.5px!important;letter-spacing:0!important}
+  header .tagline{font-size:7px!important}
+  header nav{gap:8px!important}
+  header nav a{font-size:7.5px!important}
+}
+</style>
 </head>
 
 <body>
