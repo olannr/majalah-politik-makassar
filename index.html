@@ -1236,6 +1236,11 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
 }
 </style>
 
+<style id="latest-featured-share-button">
+.latest-intro .latest-share-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0 0 0 14px;padding:7px 0;background:transparent;border:0;border-bottom:1px solid #c9aab3;color:var(--maroon);font:800 11px Arial,sans-serif;letter-spacing:.5px;cursor:pointer}
+.latest-intro .latest-share-button:hover{color:#9b344f;border-color:#9b344f}
+@media(max-width:760px){.latest-intro .latest-share-button{margin-left:16px;padding:7px 0;font-size:11px}}
+</style>
 </head>
 
 <body>
@@ -1293,6 +1298,7 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
           <h3 id="latest-active-title">Memuat judul majalah...</h3>
           <p id="latest-active-description">Memuat deskripsi edisi...</p>
           <a class="latest-vault-link" id="latest-active-read" href="#arsip">BACA EDISI INI →</a>
+          <button class="latest-share-button" id="latest-active-share" type="button" aria-label="Bagikan edisi majalah terpilih">↗ BAGIKAN</button>
         </div>
         <div class="latest-carousel">
           <div class="latest-track" id="latest-track" aria-label="Daftar sampul majalah terbaru" tabindex="0">
@@ -1616,6 +1622,25 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
       const panelJudul = document.getElementById("latest-active-title");
       const panelDeskripsi = document.getElementById("latest-active-description");
       const panelBaca = document.getElementById("latest-active-read");
+      const panelBagikan = document.getElementById("latest-active-share");
+      let edisiAktif = null;
+      if (panelBagikan && !panelBagikan.dataset.bound) {
+        panelBagikan.dataset.bound = "true";
+        panelBagikan.addEventListener("click", async function () {
+          if (!edisiAktif) return;
+          const shareUrl = new URL("reader.html?id=" + encodeURIComponent(edisiAktif.id), window.location.href).href;
+          const dataBagikan = {
+            title: edisiAktif.title || "Majalah Pemantauan Situasi Politik Makassar",
+            text: "Baca " + (edisiAktif.title || "Majalah Pemantauan Situasi Politik Makassar") + " — Majalah Pemantauan Situasi Politik Kota Makassar.",
+            url: shareUrl
+          };
+          catatAnalitik(edisiAktif.id, "share_click");
+          if (navigator.share) {
+            try { await navigator.share(dataBagikan); }
+            catch (error) { if (error.name !== "AbortError") salinTautan(shareUrl); }
+          } else { salinTautan(shareUrl); }
+        });
+      }
       if (!pilihan.length) {
         track.appendChild(buatElemen("div", "Belum ada sampul majalah yang dapat ditampilkan.", "latest-empty"));
         if (panelJudul) panelJudul.textContent = "Belum ada edisi terbaru";
@@ -1642,6 +1667,7 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
           k.element.setAttribute("aria-current", aktif ? "true" : "false");
         });
         const edisi = terpilih.item;
+        edisiAktif = edisi;
         if (panelTanggal) panelTanggal.textContent = String(edisi.month || "") + " " + String(edisi.year || "");
         if (panelJudul) panelJudul.textContent = edisi.title || "Majalah Pemantauan Situasi Politik";
         if (panelDeskripsi) panelDeskripsi.textContent = (edisi.description || ("Edisi " + edisi.month + " " + edisi.year + " Majalah Pemantauan Situasi Politik Kota Makassar.")).trim();
