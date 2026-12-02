@@ -792,6 +792,97 @@
       outline-color: #f2c5d2;
     }
 
+  
+    
+    /* REDESIGN PREVIEW — CINEMATIC DARK MEDIA PLATFORM */
+    body { background:#0d0e12; color:#f5f2f3; }
+    header {
+      background:#faf9f8; color:#211b1e;
+      border-bottom:1px solid #e9e2e4;
+      box-shadow:0 4px 18px rgba(0,0,0,.12);
+    }
+    nav a { color:#4c3e44; }
+    nav a:hover { color:#701D32; }
+    .hero {
+      background:
+        radial-gradient(ellipse at 78% 45%, rgba(145,42,69,.32), transparent 35%),
+        linear-gradient(112deg,#090a0d 0%,#171116 48%,#401321 100%);
+      min-height:430px;
+    }
+    .hero:before { border-color:rgba(255,255,255,.07); }
+    .hero:after { border-color:rgba(255,255,255,.06); }
+    .hero h1 { color:#fff; text-wrap:balance; }
+    .hero p { color:#d7cdd1; }
+    .hero a { background:#f8f4f5; color:#64192d; }
+    .hero a:hover { background:#fff; }
+    .hero-art-showcase { filter:drop-shadow(0 22px 35px rgba(0,0,0,.38)); }
+    .hero-slide { filter:drop-shadow(0 22px 28px rgba(0,0,0,.5)); }
+    .latest-section {
+      background:
+        radial-gradient(ellipse at 85% 10%,rgba(112,29,50,.26),transparent 42%),
+        linear-gradient(135deg,#111216 0%,#17151a 58%,#21131a 100%);
+      border-top:1px solid #29242a;
+      border-bottom:1px solid #29242a;
+      color:#fff;
+    }
+    .latest-section .section-label { color:#d9aebb; }
+    .latest-section .section-title,
+    .latest-section .latest-intro h3,
+    .latest-section .latest-card-title { color:#fff; }
+    .latest-section .latest-intro h3 { font-family:Inter,"Segoe UI",Arial,sans-serif; font-weight:800; letter-spacing:-.8px; line-height:1.14; }
+    .latest-section .latest-intro p { color:#c9c0c5; }
+    .latest-section .latest-active-date,
+    .latest-section .latest-card-date { color:#dcaebc; }
+    .latest-section .latest-vault-link { color:#f1e7eb; border-bottom-color:#815465; }
+    .latest-section .latest-track { scrollbar-color:#795061 transparent; }
+    .latest-section .latest-track::-webkit-scrollbar-thumb { background:#795061; }
+    .latest-section .latest-cover-wrap { background:#202027; border-color:#333039; box-shadow:0 12px 30px rgba(0,0,0,.4); }
+    .latest-section .latest-card { opacity:.58; }
+    .latest-section .latest-card.is-active { opacity:1; transform:scale(1.025); }
+    .latest-section .latest-card.is-active .latest-cover-wrap { border-color:#f5e9ed; box-shadow:0 16px 36px rgba(0,0,0,.55); }
+    .latest-section .latest-arrow { background:#28232a; border-color:#59414b; color:#fff; }
+    .latest-section .latest-arrow:hover { background:#701D32; border-color:#9b5269; color:#fff; }
+    main#arsip { color:#f4eff1; }
+    #arsip .section-label { color:#d7aebb; }
+    #arsip .section-title { color:#fff; }
+    #arsip .section-desc, #arsip .search-result-count { color:#aaa1a7; }
+    .archive-search input, .archive-search select {
+      background:#1b1b22; color:#f4eff1; border:1px solid #39343d;
+    }
+    .archive-search input::placeholder { color:#8e8790; }
+    .archive-search input:focus, .archive-search select:focus {
+      border-color:#a45b72; box-shadow:0 0 0 3px rgba(164,91,114,.16);
+    }
+    .magazine-card {
+      background:linear-gradient(145deg,#1b1b22,#15151a);
+      border:1px solid #302b33;
+      box-shadow:0 8px 24px rgba(0,0,0,.2);
+    }
+    .magazine-card:hover { box-shadow:0 16px 34px rgba(0,0,0,.38); border-color:#65404d; }
+    .magazine-cover { background:#24232a; }
+    .magazine-date { color:#d9aebb; }
+    .magazine-info h3 { color:#fff; }
+    .magazine-info p { color:#b9b0b6; }
+    .read-button { background:#791f38; color:#fff; }
+    .read-button:hover { background:#922b49; }
+    .share-button { background:#30242b; color:#f0dce3; }
+    .share-button:hover { background:#45303a; }
+    .catalog-message { background:#1b1b22; border:1px dashed #51404a; color:#c7bbc1; }
+    .about { background:#15151a; border-top:1px solid #2b252c; color:#f2ecef; }
+    .about h2 { color:#f2dce4; }
+    .about p { color:#bdb4ba; }
+    footer { background:#090a0d; border-top:1px solid #2b252c; color:#cfc5ca; }
+    @media(max-width:760px) {
+      header { background:#faf9f8; }
+      .hero { min-height:0; }
+      .hero-art-showcase { filter:drop-shadow(0 15px 22px rgba(0,0,0,.4)); }
+      .latest-section .latest-intro h3 { font-size:26px; }
+      .magazine-card { background:linear-gradient(145deg,#1c1b22,#141419); }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .magazine-card,.latest-card,.latest-cover-wrap { transition:none !important; }
+    }
+
   </style>
 </head>
 
