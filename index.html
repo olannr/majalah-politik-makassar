@@ -1086,6 +1086,99 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
   }
 </style>
 
+
+<style id="featured-carousel-spotlight">
+/* Featured publications: larger Netflix-style poster rail */
+.latest-section{
+  padding:64px 0 68px!important;
+  background:linear-gradient(180deg,#111013 0%,#0b0b0d 100%)!important;
+  border-top:1px solid #30232a!important;
+  border-bottom:1px solid #30232a!important;
+}
+.latest-inner{max-width:1500px!important;padding-inline:clamp(22px,5vw,76px)!important}
+.latest-heading{margin-bottom:30px!important;align-items:end!important}
+.latest-heading .section-title{font-size:clamp(28px,3.3vw,38px)!important;letter-spacing:-1.1px!important}
+.latest-layout{
+  grid-template-columns:minmax(245px,.72fr) minmax(0,1.55fr)!important;
+  gap:clamp(26px,4vw,58px)!important;
+  align-items:center!important;
+}
+.latest-intro{min-width:0}
+.latest-intro h3{
+  font-size:clamp(27px,3.1vw,42px)!important;
+  line-height:1.08!important;
+  min-height:0!important;max-height:3.24em!important;
+  margin:10px 0 13px!important;
+}
+.latest-intro p{
+  font-size:14px!important;line-height:1.7!important;
+  min-height:0!important;max-height:6.8em!important;
+  margin-bottom:22px!important;
+}
+.latest-active-date{font-size:11px!important;letter-spacing:1.8px!important}
+.latest-active-read{display:inline-block!important;font-size:12px!important;padding-bottom:7px!important}
+.latest-carousel{min-width:0}
+.latest-track{
+  gap:19px!important;
+  padding:12px max(0px,calc((100% - clamp(245px,25vw,300px))/2)) 22px!important;
+  scroll-padding-inline:max(0px,calc((100% - clamp(245px,25vw,300px))/2))!important;
+  scrollbar-width:none!important;
+}
+.latest-track::-webkit-scrollbar{display:none!important}
+.latest-card{
+  flex:0 0 clamp(245px,25vw,300px)!important;
+  opacity:.58!important;
+  transform:scale(.96)!important;
+  transform-origin:center center!important;
+  transition:opacity .28s ease,transform .28s ease!important;
+}
+.latest-card.is-active{opacity:1!important;transform:scale(1.025)!important}
+.latest-cover-wrap{
+  aspect-ratio:2/3!important;
+  border:3px solid #393238!important;
+  border-radius:9px!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.55)!important;
+}
+.latest-card.is-active .latest-cover-wrap{
+  border-color:#a85a70!important;
+  box-shadow:0 20px 42px rgba(0,0,0,.68),0 0 0 1px rgba(168,90,112,.2)!important;
+}
+.latest-card-title{font-size:14px!important;line-height:1.45!important;min-height:0!important;max-height:4.35em!important;margin-top:12px!important}
+.latest-card-date{font-size:10px!important;letter-spacing:1.2px!important;margin-top:9px!important}
+.latest-controls{margin-top:8px!important;gap:12px!important}
+.latest-arrow{width:42px!important;height:42px!important;font-size:25px!important}
+@media(max-width:760px){
+  .latest-section{padding:40px 0 44px!important}
+  .latest-inner{padding-inline:18px!important}
+  .latest-heading{margin-bottom:23px!important;gap:12px!important}
+  .latest-heading .section-title{font-size:29px!important}
+  .latest-layout{grid-template-columns:minmax(0,1fr)!important;gap:21px!important}
+  .latest-intro{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
+  .latest-intro h3{font-size:clamp(25px,7vw,32px)!important;line-height:1.1!important;min-height:0!important;max-height:2.2em!important;margin:7px 0 8px!important}
+  .latest-intro p{font-size:13px!important;line-height:1.6!important;min-height:0!important;max-height:4.8em!important;margin-bottom:12px!important}
+  .latest-active-read{font-size:11px!important;margin-top:2px!important}
+  .latest-track{
+    gap:14px!important;
+    padding:8px max(0px,calc((100% - clamp(235px,70vw,300px))/2)) 18px!important;
+    scroll-padding-inline:max(0px,calc((100% - clamp(235px,70vw,300px))/2))!important;
+  }
+  .latest-card{flex-basis:clamp(235px,70vw,300px)!important;opacity:.55!important;transform:scale(.97)!important}
+  .latest-card.is-active{opacity:1!important;transform:scale(1.015)!important}
+  .latest-cover-wrap{border-width:3px!important;border-radius:8px!important}
+  .latest-card-title{font-size:13px!important;margin-top:10px!important}
+  .latest-card-date{font-size:9px!important}
+  .latest-controls{display:none!important}
+}
+@media(max-width:380px){
+  .latest-inner{padding-inline:15px!important}
+  .latest-card{flex-basis:74vw!important}
+  .latest-track{padding-inline:calc((100% - 74vw)/2)!important;scroll-padding-inline:calc((100% - 74vw)/2)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .latest-card{transition:none!important}
+}
+</style>
+
 </head>
 
 <body>
