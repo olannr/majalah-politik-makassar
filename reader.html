@@ -555,6 +555,127 @@ button.active { background:#3d101e; outline:2px solid #c99eaa; }
   *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; }
 }
 
+
+/* TEMA GELAP PORTAL — SELARAS DENGAN BERANDA */
+:root {
+  color-scheme: dark;
+  --reader-bg: #0b0b0d;
+  --reader-surface: #141316;
+  --reader-surface-2: #1b181b;
+  --reader-border: rgba(255,255,255,.09);
+  --reader-text: #f5f1f2;
+  --reader-muted: #aaa1a6;
+  --reader-maroon: #701D32;
+  --reader-maroon-light: #a65b70;
+}
+html, body {
+  background: var(--reader-bg) !important;
+  color: var(--reader-text) !important;
+}
+body { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+.site-header {
+  background: #09090b !important;
+  color: #fff !important;
+  border-bottom: 1px solid var(--reader-border) !important;
+}
+main {
+  background: var(--reader-bg) !important;
+  color: var(--reader-text) !important;
+}
+main > h1, h1, #magazine-title {
+  color: #fff !important;
+}
+.subtitle {
+  color: #b9b1b5 !important;
+}
+#status {
+  color: #f1dce3 !important;
+  background: rgba(112,29,50,.20) !important;
+  border: 1px solid rgba(183,123,138,.35) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+#reader-shell {
+  background: var(--reader-surface) !important;
+  border: 1px solid var(--reader-border);
+  border-radius: 15px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.28) !important;
+}
+#book-area {
+  background: #1a171a !important;
+  border-color: rgba(255,255,255,.06) !important;
+}
+/* Halaman majalah tetap putih agar isi PDF akurat dan mudah dibaca. */
+.page, .page-content, .page-content canvas, .loading-page {
+  background: #fff !important;
+}
+.loading-page { color: #666 !important; }
+#reading-progress {
+  background: #171417 !important;
+  border-top: 1px solid rgba(255,255,255,.08) !important;
+}
+#progress-info { color: #b9b0b5 !important; }
+#progress-percent { color: #efc4d0 !important; }
+#progress-track { background: #3a3035 !important; }
+#progress-bar { background: #a84f69 !important; }
+.controls { color: var(--reader-text); }
+button {
+  background: #701D32 !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.13) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.24) !important;
+}
+button:hover:not(:disabled) {
+  background: #8a2943 !important;
+  border-color: rgba(255,255,255,.25) !important;
+}
+button.active {
+  background: #3d101e !important;
+  outline: 2px solid #a65b70 !important;
+}
+button:disabled { opacity: .35; }
+.jump-control label { color: #b9b0b5 !important; }
+.jump-control input {
+  background: #211d21 !important;
+  color: #fff !important;
+  border: 1px solid #514149 !important;
+}
+.jump-control input::placeholder { color: #9d9298; }
+.reading-tips {
+  background: #171417 !important;
+  color: #bcb3b8 !important;
+  border: 1px solid rgba(255,255,255,.08) !important;
+  border-left: 3px solid #8b3b53 !important;
+  border-radius: 10px !important;
+}
+.reading-tips strong { color: #efc4d0 !important; }
+#reader-shell:fullscreen {
+  background: #0b0b0d !important;
+}
+#reader-shell:fullscreen #book-area {
+  background: #111013 !important;
+}
+#reader-shell:fullscreen #fullscreen-tools {
+  background: #211319 !important;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+#reader-shell:fullscreen #fullscreen-tools button {
+  background: #701D32 !important;
+  color: #fff !important;
+}
+#reader-shell:fullscreen #fullscreen-tools #exit-fullscreen {
+  background: #a34b64 !important;
+}
+#reader-shell:fullscreen #zoom-level { color: #fff !important; }
+#reader-shell:fullscreen #reading-progress { background: #171417 !important; }
+#reader-shell:fullscreen #progress-info { color: #d2c7cc !important; }
+#reader-shell:fullscreen #progress-percent { color: #fff !important; }
+#reader-shell:fullscreen #progress-track { background: #3a3035 !important; }
+#reader-shell:fullscreen #progress-bar { background: #c0788d !important; }
+@media(max-width:760px) {
+  main { padding-top: 24px !important; }
+  #reader-shell { border-radius: 12px !important; }
+}
+
 </style>
 
 <!-- KONEKSI SUPABASE -->
