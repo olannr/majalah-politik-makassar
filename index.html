@@ -1469,6 +1469,26 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
 }
 </style>
 
+
+<style id="latest-carousel-edge-reach-fix">
+/* Pastikan sampul pertama dan terakhir dapat berhenti tepat di tengah viewport */
+.latest-section .latest-carousel{min-width:0!important;overflow:hidden!important}
+.latest-section .latest-track{
+  box-sizing:border-box!important;
+  padding-inline:max(0px,calc((100% - clamp(330px,31vw,410px))/2))!important;
+  scroll-padding-inline:max(0px,calc((100% - clamp(330px,31vw,410px))/2))!important;
+  scroll-snap-type:x mandatory!important;
+  overscroll-behavior-inline:contain!important;
+}
+.latest-section .latest-card{scroll-snap-align:center!important}
+@media(max-width:760px){
+  .latest-section .latest-track{
+    padding-inline:max(0px,calc((100% - clamp(260px,76vw,330px))/2))!important;
+    scroll-padding-inline:max(0px,calc((100% - clamp(260px,76vw,330px))/2))!important;
+  }
+}
+</style>
+
 </head>
 
 <body>
@@ -1949,7 +1969,9 @@ footer{background:#070708!important;border-top:1px solid #282329!important}
         }
       });
       const indeksTujuan = Math.max(0, Math.min(daftarKartu.length - 1, indeksAktif + arah));
-      daftarKartu[indeksTujuan].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+      const kartuTujuan = daftarKartu[indeksTujuan];
+      const posisi = kartuTujuan.offsetLeft - (latestTrack.clientWidth - kartuTujuan.offsetWidth) / 2;
+      latestTrack.scrollTo({left:Math.max(0,Math.min(latestTrack.scrollWidth-latestTrack.clientWidth,posisi)),behavior:"smooth"});
     }
     if (latestPrev && latestTrack) latestPrev.addEventListener("click", () => geserSatuSampul(-1));
     if (latestNext && latestTrack) latestNext.addEventListener("click", () => geserSatuSampul(1));
