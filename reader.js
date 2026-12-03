@@ -861,6 +861,50 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+
+/* KATALOG EDISI LAINNYA */
+async function loadOtherEditions(supabase, currentMagazineId) {
+  const section = document.getElementById("other-editions");
+  const track = document.getElementById("other-editions-track");
+  if (!section || !track || !supabase) return;
+  try {
+    const { data, error } = await supabase
+      .from("magazines")
+      .select("id, title, month, year, cover_path, published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(12);
+    if (error) throw error;
+    const editions = (data || [])
+      .filter(item => item.id !== currentMagazineId && item.cover_path)
+      .slice(0, 8);
+    track.replaceChildren();
+    if (!editions.length) { section.hidden = true; return; }
+    editions.forEach(item => {
+      const link = document.createElement("a");
+      link.className = "other-edition-card";
+      link.href = "reader.html?id=" + encodeURIComponent(item.id);
+      link.setAttribute("aria-label", "Baca " + (item.title || "edisi majalah"));
+      const image = document.createElement("img");
+      image.className = "other-edition-cover";
+      image.src = supabase.storage.from("magazine-covers").getPublicUrl(item.cover_path).data.publicUrl;
+      image.alt = "Sampul " + (item.title || "majalah");
+      image.loading = "lazy";
+      const title = document.createElement("div");
+      title.className = "other-edition-title";
+      title.textContent = item.title || "Majalah Pemantauan Situasi Politik";
+      const date = document.createElement("div");
+      date.className = "other-edition-date";
+      date.textContent = [item.month, item.year].filter(Boolean).join(" ");
+      link.append(image, title, date);
+      track.appendChild(link);
+    });
+  } catch (error) {
+    console.warn("Katalog edisi lainnya tidak dapat dimuat:", error);
+    track.innerHTML = '<div class="other-editions-empty">Katalog edisi lainnya belum dapat dimuat.</div>';
+  }
+}
+
 /* MULAI PEMBACA */
 
 async function startReader() {
@@ -922,6 +966,8 @@ async function startReader() {
     }
 
     document.title = majalah.title + " | Pemantauan Situasi Politik Makassar";
+
+    loadOtherEditions(supabase, majalah.id);
 
     // Tautan berbagi memakai endpoint Pages agar metadata Open Graph
     // menampilkan sampul dan informasi edisi yang tepat di WhatsApp.
