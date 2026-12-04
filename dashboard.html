@@ -125,7 +125,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #e7a0b4;outline-offset:3p
   <!-- SAMBUTAN DAN TOMBOL UNGGAH -->
   <div class="welcome">
 
-    <h1>Dashboard Administrator</h1>
+    <h1>Dashboard Pengelolaan Majalah</h1>
 
     <p>
       Kelola publikasi Majalah Pemantauan Situasi Politik Kota Makassar.
@@ -429,8 +429,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #e7a0b4;outline-offset:3p
 
       peranAdmin.textContent =
         profil.role === "super_admin"
-          ? "Super Admin"
-          : "Administrator";
+          ? "Super Administrator"
+          : profil.role === "admin"
+            ? "Administrator"
+            : "Operator";
 
       await Promise.all([muatMajalah(), muatAnalitik(), muatPenyimpanan()]);
 
