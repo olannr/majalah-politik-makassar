@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riwayat Aktivitas | E-Majalah Politik Makassar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08090c;color:#f7f7f8;font-family:Inter,Arial,sans-serif;min-height:100vh}header{padding:18px 22px;border-bottom:1px solid #ffffff18;background:#101116}header,main{max-width:1200px;margin:auto}header h2{font-size:15px;margin:0}header p{font-size:12px;color:#aaa;margin:6px 0 0}main{padding:28px 18px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:25px;margin:0;color:#fff}.btn{display:inline-block;border:1px solid #ffffff22;border-radius:999px;padding:10px 16px;background:#701d32;color:#fff;text-decoration:none;font-weight:700;font-size:12px;cursor:pointer}.btn.secondary{background:#ffffff0d}.panel{margin-top:20px;padding:18px;background:#15161c;border:1px solid #ffffff12;border-radius:15px}.hint{color:#aaa;font-size:12px;line-height:1.6}.notice{display:none;padding:12px;border-radius:9px;margin-top:14px;background:#391d27;color:#ffdce5;font-size:13px}.table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #ffffff12;vertical-align:top}th{color:#f2c4d0;background:#ffffff08}td{color:#ddd}.sub{display:block;color:#999;margin-top:4px;font-size:11px;overflow-wrap:anywhere}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#ffffff10;color:#e5c2cc;font-size:10px}.empty{text-align:center;color:#999;padding:28px}@media(max-width:600px){main{padding:22px 13px}.top h1{font-size:22px}.panel{padding:13px}}
+</style></head><body>
+<header><h2>E-MAJALAH POLITIK MAKASSAR</h2><p>Panel Administrator · Keamanan dan Audit</p></header>
+<main><div class="top"><h1>Riwayat Aktivitas</h1><div><a class="btn secondary" href="dashboard.html">← Dashboard</a> <button class="btn" id="refresh">Muat Ulang</button></div></div>
+<section class="panel"><p class="hint">Catatan aktivitas pengelolaan akun dan majalah. Riwayat ini hanya dapat dibaca oleh Administrator dan Super Administrator. Catatan tidak dapat diubah atau dihapus melalui aplikasi.</p><div id="notice" class="notice" role="status"></div>
+<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aktivitas</th><th>Objek</th><th>Rincian</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Memeriksa akses...</td></tr></tbody></table></div></section></main>
+<script>
+(async function(){
+"use strict";
+const sb=window.magazineSupabase, rows=document.getElementById("rows"), notice=document.getElementById("notice");
+function message(t){notice.textContent=t;notice.style.display="block";}
+function label(a){return ({ "magazine.created":"Membuat majalah","magazine.updated":"Memperbarui majalah","magazine.deleted":"Menghapus majalah","operator.created":"Membuat akun operator","operator.activated":"Mengaktifkan operator","operator.deactivated":"Menonaktifkan operator"})[a]||a;}
+function date(v){const d=new Date(v);return isNaN(d)?"—":d.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});}
+async function load(){
+rows.innerHTML='<tr><td colspan="5" class="empty">Memuat riwayat aktivitas...</td></tr>';
+try{
+const {data:s}=await sb.auth.getSession();if(!s.session){location.replace("admin.html");return;}
+const {data:p,error:pe}=await sb.from("profiles").select("role,is_active").eq("id",s.session.user.id).single();
+if(pe||!p||!p.is_active||!["admin","super_admin"].includes(p.role)){await sb.auth.signOut();location.replace("admin.html");return;}
+const {data,error}=await sb.functions.invoke("read-audit-logs",{body:{}});
+if(error)throw error;if(data?.error)throw new Error(data.error);
+rows.replaceChildren();
+if(!data.logs?.length){rows.innerHTML='<tr><td colspan="5" class="empty">Belum ada aktivitas yang tercatat. Aktivitas baru akan muncul di sini.</td></tr>';return;}
+data.logs.forEach(x=>{
+const tr=document.createElement("tr");
+const cells=[date(x.created_at),x.actor_name+" · "+x.actor_role,label(x.action),x.entity_type+(x.entity_id?" · "+x.entity_id:""),""];
+cells.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===1){const tag=document.createElement("span");tag.className="tag";tag.textContent=x.actor_role;td.appendChild(document.createElement("br"));td.appendChild(tag);}if(i===4){const detail=x.details||{};const summary=detail.title||detail.full_name||detail.email||"";td.textContent=summary||"—";const extra=document.createElement("span");extra.className="sub";extra.textContent=Object.entries(detail).filter(([k])=>!["title","full_name","email"].includes(k)).map(([k,val])=>k+": "+String(val)).join(" · ");td.appendChild(extra);}tr.appendChild(td);});
+rows.appendChild(tr);
+});
+}catch(e){rows.innerHTML='<tr><td colspan="5" class="empty">Riwayat tidak dapat dimuat.</td></tr>';message("Gagal memuat audit: "+e.message);}
+}
+document.getElementById("refresh").addEventListener("click",load);
+if(!sb){message("Koneksi Supabase tidak tersedia.");return;}await load();
+})();
+</script></body></html>
